@@ -206,6 +206,28 @@
     ].join('\n');
     document.head.appendChild(style);
   }
+  // 2026/12/17 04:06 郭南宏：捐款區的綠界捐款教學影片，跟著網站語言換（國語／台語／客語；其他語言用英語版）
+  const ECPAY = {'zh-TW':'9cs-1VsEzRE', 'zh-CN':'9cs-1VsEzRE', nan:'23ZwZdzzwSQ', hak:'z8wsIwd-_zs', en:'x6x2kk8S0Zs'};
+  const ECPAY_TEXT = {
+    nan: ['綠界線上捐款教學影片（台語）', '用台語教你手機捐款', '其他語言：'],
+    hak: ['綠界線上捐款教學影片（客語）', '用客語教你手機捐款', '其他語言：'],
+    ko: ['동영상: ECPay 온라인 기부 방법', '휴대폰으로 차근차근 (영어)', '다른 언어:'],
+    vi: ['Video: cách quyên góp trực tuyến (ECPay)', 'Từng bước trên điện thoại (tiếng Anh)', 'Ngôn ngữ khác:'],
+    th: ['วิดีโอ: วิธีบริจาคออนไลน์ (ECPay)', 'ทีละขั้นตอนบนมือถือ (ภาษาอังกฤษ)', 'ภาษาอื่น:'],
+    id: ['Video: cara berdonasi online (ECPay)', 'Langkah demi langkah di ponsel (bahasa Inggris)', 'Bahasa lain:'],
+    ms: ['Video: cara menderma dalam talian (ECPay)', 'Langkah demi langkah di telefon (bahasa Inggeris)', 'Bahasa lain:'],
+    fil: ['Video: paano mag-donate online (ECPay)', 'Hakbang-hakbang sa telepono (Ingles)', 'Ibang wika:']
+  };
+  document.querySelectorAll('.sa-ecpay-video').forEach(box => {
+    const id = ECPAY[selected] || ECPAY.en;
+    const main = box.querySelector('[data-sa-ecpay="main"]');
+    if (main) main.href = 'https://youtu.be/' + id;
+    const t = ECPAY_TEXT[selected];
+    if (t) {
+      const set = (k, v) => { const el = box.querySelector('[data-sa-ecpay="' + k + '"]'); if (el) el.textContent = v; };
+      set('title', t[0]); set('sub', t[1]); set('others', t[2]);
+    }
+  });
   const selector = document.getElementById('sa-language-select');
   function finishSelector(names) {
     if (!selector) return;
