@@ -7,7 +7,10 @@
   // 2026/12/17：韓語與東南亞語言，在原本的中文網頁上直接換字（language-more.js）；沒翻到的字先用英文
   const extra = ['ko', 'vi', 'th', 'id', 'ms', 'fil'];
   const extraNames = {ko:'한국어', vi:'Tiếng Việt', th:'ภาษาไทย', id:'Bahasa Indonesia', ms:'Bahasa Melayu', fil:'Filipino'};
-  const supported = physical.concat(extra);
+  // 2026/12/17 03:10 郭南宏：台灣地區可選國語、台語、客語 → 台語、客語：網頁文字維持國語，YouTube 那排換成台語版／客語版播放清單
+  const local = ['nan', 'hak'];
+  const localNames = {nan:'台語', hak:'客語'};
+  const supported = physical.concat(extra, local);
   const storageKey = 'smartaction-language';
   const config = window.SmartActionI18n || {};
   const base = new URL(root.dataset.siteRoot || './', location.href);
@@ -19,6 +22,8 @@
     if (/^zh(-|$)/.test(value)) return /hans|cn|sg/.test(value) ? 'zh-CN' : 'zh-TW';
     if (/^(tl|fil)(-|$)/.test(value)) return 'fil';
     if (/^(in|id)(-|$)/.test(value)) return 'id';
+    if (/^nan(-|$)/.test(value)) return 'nan';
+    if (/^hak(-|$)/.test(value)) return 'hak';
     return supported.find(code => value === code || value.startsWith(code + '-')) || null;
   };
   function browserLanguage() {
@@ -41,6 +46,7 @@
   const selected = (isVariant && matchLanguage(root.dataset.pageLocale)) ||
     (choice === 'auto' ? browserLanguage() : matchLanguage(choice)) || 'zh-TW';
   const isExtra = extra.includes(selected);
+  const isLocal = local.includes(selected);
   const bot = /bot|crawl|spider|slurp|preview|facebookexternalhit|lighthouse|headless/i.test(navigator.userAgent);
   // 第一次來、瀏覽器是英、法、日、西、簡中：直接到那個語言的整份網頁（搜尋引擎不跳）
   if (!isVariant && !query && !saved && !bot && selected !== 'zh-TW' && physical.includes(selected)) {
@@ -56,7 +62,7 @@
   window.SmartActionLanguage = {locale:selected, tr, matchLanguage};
   // Match complete, approved text nodes only. Editorial originals and form values stay intact.
   function translatePage() {
-    if (selected === 'zh-TW') return;
+    if (selected === 'zh-TW' || isLocal) return;
     const skip = 'script,style,noscript,textarea,input,[contenteditable],[translate="no"],[data-no-translate]';
     const walker = document.createTreeWalker(document, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
@@ -76,31 +82,36 @@
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.content = tr(meta.content);
   }
-  root.lang = selected;
+  root.lang = isLocal ? 'zh-TW' : selected;
   root.dataset.activeLocale = selected;
   const note = document.querySelector('.sa-locale-note');
-  if (note) note.hidden = selected === 'zh-TW';
+  if (note) {
+    note.hidden = selected === 'zh-TW';
+    if (isLocal) note.textContent = selected === 'nan' ? '網頁文字是國語；上面「聰動 YouTube」的衛教、說書、電影賞析換成台語版。' : '網頁文字是國語；上面「聰動 YouTube」的衛教、說書、電影賞析換成客語版。';
+  }
 
   // 2026/12/17 郭南宏：上排拿掉橫的語言連結、太極拳模擬、無人機模擬飛行；改放聰動 YouTube 各系列，跟著網站語言換成該語言的播放清單
   const CHANNEL = 'UC864taNLKkkpV4EZQa4KjeA';
   const list = id => 'https://www.youtube.com/playlist?list=' + id;
   const P = {
     taichi: 'PLSFQlDsijCrs',
-    edu: {'zh-TW':'PLPtsiDVXRrsU', 'zh-CN':'PLA7i33X7msKs', en:'PLJGiwG3or3fo', th:'PLR4ZzPAxnjgg', vi:'PLWgoXj8YpNz4', fil:'PLWwWVK_8qyEs', id:'PLCtvtS7KyzYA'},
-    book: {'zh-TW':'PLQ0VrJEOIXHI', en:'PLFYvxCVngczc', fr:'PLLkd1EAogIMA'},
-    film: 'PLON9yAf4tLvM',
+    edu: {'zh-TW':'PLPtsiDVXRrsU', nan:'PLCLdHccq6p2M', hak:'PLHP5wbUS3MU8', 'zh-CN':'PLA7i33X7msKs', en:'PLJGiwG3or3fo', th:'PLR4ZzPAxnjgg', vi:'PLWgoXj8YpNz4', fil:'PLWwWVK_8qyEs', id:'PLCtvtS7KyzYA'},
+    book: {'zh-TW':'PLQ0VrJEOIXHI', nan:'PLKxAlap7cJ54', hak:'PLK5lTb1pkVNY', en:'PLFYvxCVngczc', fr:'PLLkd1EAogIMA'},
+    film: {'zh-TW':'PLON9yAf4tLvM', nan:'PLBvSrkT1ZEww', hak:'PLaZR8dUSPxJI'},
     members: 'PLlviprd6kPJWdrQHmKo67J-nlw-XWlrwC'
   };
   const LABELS = {
     'zh-TW': {label:'聰動 YouTube', yt:['聰動太極拳','聰動衛教','聰動說書','聰動電影賞析','會員活動','訂閱頻道'], badge:'英文'},
+    nan: {label:'聰動 YouTube（台語）', yt:['聰動太極拳','聰動衛教 台語','聰動說書 台語','聰動電影賞析 台語','會員活動','訂閱頻道'], badge:'英文'},
+    hak: {label:'聰動 YouTube（客語）', yt:['聰動太極拳','聰動衛教 客語','聰動說書 客語','聰動電影賞析 客語','會員活動','訂閱頻道'], badge:'英文'},
     'zh-CN': {label:'聪动 YouTube', yt:['聪动太极拳','聪动卫教','聪动说书','聪动电影赏析','会员活动','订阅频道'], badge:'英文'},
     en: {label:'SmartAction YouTube', yt:['Tai Chi','Health Talk','Book Talk','Film Talk','Members','Subscribe'], badge:'Chinese'},
     fr: {label:'SmartAction YouTube', yt:['Tai-chi','Conseils santé','Lectures','Cinéma','Membres','S’abonner'], badge:'anglais'},
     ja: {label:'聰動 YouTube', yt:['太極拳','健康教育','ブックトーク','映画トーク','会員活動','チャンネル登録'], badge:'英語'},
     es: {label:'SmartAction YouTube', yt:['Taichí','Charlas de salud','Charlas de libros','Cine','Socios','Suscribirse'], badge:'inglés'}
   };
-  const hl = {'zh-TW':'zh-TW','zh-CN':'zh-CN',en:'en',fr:'fr',ja:'ja',es:'es',ko:'ko',vi:'vi',th:'th',id:'id',ms:'ms',fil:'fil'}[selected] || 'en';
-  const zh = selected === 'zh-TW' || selected === 'zh-CN';
+  const hl = {'zh-TW':'zh-TW',nan:'zh-TW',hak:'zh-TW','zh-CN':'zh-CN',en:'en',fr:'fr',ja:'ja',es:'es',ko:'ko',vi:'vi',th:'th',id:'id',ms:'ms',fil:'fil'}[selected] || 'en';
+  const zh = selected === 'zh-TW' || selected === 'zh-CN' || isLocal;
   function seriesLinks(names) {
     // 有該語言的清單就用該語言；沒有就用英文版（中文網站用國語版），旁邊標「英文」
     const pick = (map) => {
@@ -114,7 +125,7 @@
       ['edu', list(edu[0]), names.yt[1], edu[1]],
       ['book', list(book[0]), names.yt[2], book[1]]
     ];
-    if (zh) items.push(['film', list(P.film), names.yt[3], ''], ['members', list(P.members), names.yt[4], '']);
+    if (zh) items.push(['film', list(P.film[selected] || P.film['zh-TW']), names.yt[3], ''], ['members', list(P.members), names.yt[4], '']);
     items.push(['subscribe', 'https://www.youtube.com/channel/' + CHANNEL + '?sub_confirmation=1', names.yt[5], '']);
     return items;
   }
@@ -125,6 +136,8 @@
     nav.className = 'sa-yt-row';
     nav.setAttribute('aria-label', names.label);
     nav.dataset.noTranslate = '';
+    nav.setAttribute('translate', 'no');
+    nav.classList.add('notranslate');
     nav.lang = selected;
     const head = document.createElement('span');
     head.className = 'sa-yt-head';
@@ -182,6 +195,20 @@
   const selector = document.getElementById('sa-language-select');
   function finishSelector(names) {
     if (!selector) return;
+    // 語言名稱不讓 Chrome 的「翻譯這個網頁」改掉（12/17 郭南宏的 Chrome 把「한국어」翻成「家」）
+    selector.setAttribute('translate', 'no');
+    selector.classList.add('notranslate');
+    const zhOption = selector.querySelector('option[value="zh-TW"]');
+    if (zhOption) zhOption.textContent = '繁體中文（國語）';
+    for (const code of local.slice().reverse()) {
+      if (selector.querySelector('option[value="' + code + '"]') || !zhOption) continue;
+      const option = document.createElement('option');
+      option.value = code;
+      option.textContent = localNames[code];
+      option.lang = 'zh-TW';
+      option.dataset.noTranslate = '';
+      zhOption.after(option);
+    }
     for (const code of extra) {
       if (selector.querySelector('option[value="' + code + '"]')) continue;
       const option = document.createElement('option');
@@ -199,7 +226,7 @@
       if (value !== 'auto' && !supported.includes(value)) return;
       remember(value);
       const target = value === 'auto' ? browserLanguage() : value;
-      const prefix = physical.includes(target) && target !== 'zh-TW' && value !== 'auto' ? target + '/' : '';
+      const prefix = physical.includes(target) && target !== 'zh-TW' && value !== 'auto' ? target + '/' : '';  // 台語、客語、新語言都在中文網頁上
       const destination = new URL(prefix + page, base);
       destination.hash = location.hash;
       // Keep the explicit language even when storage is disabled or the link is shared.
@@ -226,8 +253,8 @@
     document.querySelectorAll('a[data-page-target]').forEach(link => {
       if (link.closest('[data-no-translate]')) return;
       const original = new URL(link.href, location.href);
-      if (isExtra) {
-        // 新語言沒有整份網頁：留在中文網頁，帶上語言
+      if (isExtra || isLocal) {
+        // 新語言、台語、客語沒有整份網頁：留在中文網頁，帶上語言
         original.searchParams.set('lang', selected);
         link.href = original.href;
         return;
