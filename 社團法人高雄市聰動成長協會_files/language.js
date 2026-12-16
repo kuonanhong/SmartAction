@@ -110,6 +110,13 @@
     ja: {label:'聰動 YouTube', yt:['太極拳','健康教育','ブックトーク','映画トーク','会員活動','チャンネル登録'], badge:'英語'},
     es: {label:'SmartAction YouTube', yt:['Taichí','Charlas de salud','Charlas de libros','Cine','Socios','Suscribirse'], badge:'inglés'}
   };
+  const FOLLOW = {
+    'zh-TW': ['加入 LINE 小聰', '聰動 Facebook'], nan: ['加入 LINE 小聰', '聰動 Facebook'], hak: ['加入 LINE 小聰', '聰動 Facebook'],
+    'zh-CN': ['加入 LINE 小聪', '聪动 Facebook'], en: ['Add us on LINE', 'Facebook'], fr: ['Nous ajouter sur LINE', 'Facebook'],
+    ja: ['LINE で友だち追加', 'Facebook'], es: ['Agréganos en LINE', 'Facebook'], ko: ['LINE 친구 추가', 'Facebook'],
+    vi: ['Kết bạn LINE', 'Facebook'], th: ['เพิ่มเพื่อน LINE', 'Facebook'], id: ['Tambah teman LINE', 'Facebook'],
+    ms: ['Tambah rakan LINE', 'Facebook'], fil: ['I-add kami sa LINE', 'Facebook']
+  };
   const hl = {'zh-TW':'zh-TW',nan:'zh-TW',hak:'zh-TW','zh-CN':'zh-CN',en:'en',fr:'fr',ja:'ja',es:'es',ko:'ko',vi:'vi',th:'th',id:'id',ms:'ms',fil:'fil'}[selected] || 'en';
   const zh = selected === 'zh-TW' || selected === 'zh-CN' || isLocal;
   function seriesLinks(names) {
@@ -127,6 +134,9 @@
     ];
     if (zh) items.push(['film', list(P.film[selected] || P.film['zh-TW']), names.yt[3], ''], ['members', list(P.members), names.yt[4], '']);
     items.push(['subscribe', 'https://www.youtube.com/channel/' + CHANNEL + '?sub_confirmation=1', names.yt[5], '']);
+    // 2026/12/17 04:03 郭南宏：除了訂閱 YouTube，也加「加入 LINE 官方帳號（小聰）」「看聰動 Facebook」
+    const f = FOLLOW[selected] || FOLLOW.en;
+    items.push(['line', 'https://line.me/R/ti/p/%40smartaction', f[0], ''], ['facebook', 'https://www.facebook.com/smartaction.KS/', f[1], '']);
     return items;
   }
   function buildYouTubeRow(names) {
@@ -146,9 +156,9 @@
     nav.append(head);
     for (const [id, href, text, badge] of seriesLinks(names)) {
       const a = document.createElement('a');
-      a.className = 'sa-yt-link' + (id === 'subscribe' ? ' sa-yt-sub' : id === 'taichi' ? ' sa-yt-main' : '');
+      a.className = 'sa-yt-link' + (id === 'subscribe' ? ' sa-yt-sub' : id === 'taichi' ? ' sa-yt-main' : id === 'line' ? ' sa-yt-line' : id === 'facebook' ? ' sa-yt-fb' : '');
       const url = new URL(href);
-      url.searchParams.set('hl', hl);
+      if (url.hostname.endsWith('youtube.com')) url.searchParams.set('hl', hl);
       a.href = url.href;
       a.target = '_blank';
       a.rel = 'noopener';
@@ -179,6 +189,10 @@
       '.sa-language-bar .sa-yt-main:hover{background:#033c36;color:#fff}',
       '.sa-language-bar .sa-yt-sub{background:#e62117;border-color:#e62117;color:#fff}',
       '.sa-language-bar .sa-yt-sub:hover{background:#b9130b;color:#fff}',
+      '.sa-language-bar .sa-yt-line{background:#06c755;border-color:#06c755;color:#fff}',
+      '.sa-language-bar .sa-yt-line:hover{background:#05a647;color:#fff}',
+      '.sa-language-bar .sa-yt-fb{background:#1877f2;border-color:#1877f2;color:#fff}',
+      '.sa-language-bar .sa-yt-fb:hover{background:#0f5fc7;color:#fff}',
       '.sa-yt-link small{font-size:11px;font-weight:600;padding:0 5px;border-radius:8px;background:#eef2f4;color:#516772}',
       '.sa-language-bar a:focus-visible,.sa-language-bar select:focus-visible{outline:3px solid #135e98;outline-offset:2px}',
       '@media(max-width:980px){.sa-language-bar.sa-has-yt-row{display:flex;flex-wrap:wrap;padding:6px 12px;gap:6px 8px;font-size:14px}',
