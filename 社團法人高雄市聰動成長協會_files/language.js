@@ -2,12 +2,13 @@
   'use strict';
   const root = document.documentElement;
   const bar = document.querySelector('.sa-language-bar');
-  // 有整份翻譯網頁（en/ fr/ ja/ es/ zh-CN/）的語言
-  const physical = ['zh-TW', 'zh-CN', 'en', 'fr', 'ja', 'es'];
+  // 有整份翻譯網頁（en/ fr/ ja/ es/ zh-CN/；12/17 起台語 nan/、客語 hak/）的語言
+  const physical = ['zh-TW', 'zh-CN', 'en', 'fr', 'ja', 'es', 'nan', 'hak'];
   // 2026/12/17：韓語與東南亞語言，在原本的中文網頁上直接換字（language-more.js）；沒翻到的字先用英文
   const extra = ['ko', 'vi', 'th', 'id', 'ms', 'fil'];
   const extraNames = {ko:'한국어', vi:'Tiếng Việt', th:'ภาษาไทย', id:'Bahasa Indonesia', ms:'Bahasa Melayu', fil:'Filipino'};
-  // 2026/12/17 03:10 郭南宏：台灣地區可選國語、台語、客語 → 台語、客語：網頁文字維持國語，YouTube 那排換成台語版／客語版播放清單
+  // 2026/12/17 03:10 郭南宏：台灣地區可選國語、台語、客語 → YouTube 那排換成台語版／客語版播放清單；
+  // 03:20「全站完整翻譯…先做臺語、客語」→ 台語 nan/、客語 hak/ 整份網頁（台語漢字、客語漢字，AI 初稿）
   const local = ['nan', 'hak'];
   const localNames = {nan:'台語', hak:'客語'};
   const supported = physical.concat(extra, local);
@@ -82,12 +83,12 @@
     const meta = document.querySelector('meta[name="description"]');
     if (meta) meta.content = tr(meta.content);
   }
-  root.lang = isLocal ? 'zh-TW' : selected;
+  if (!isVariant) root.lang = isLocal ? 'zh-TW' : selected;
   root.dataset.activeLocale = selected;
   const note = document.querySelector('.sa-locale-note');
   if (note) {
     note.hidden = selected === 'zh-TW';
-    if (isLocal) note.textContent = selected === 'nan' ? '網頁文字是國語；上面「聰動 YouTube」的衛教、說書、電影賞析換成台語版。' : '網頁文字是國語；上面「聰動 YouTube」的衛教、說書、電影賞析換成客語版。';
+    if (isLocal && !isVariant) note.textContent = selected === 'nan' ? '網頁文字是國語；上面「聰動 YouTube」的衛教、說書、電影賞析換成台語版。' : '網頁文字是國語；上面「聰動 YouTube」的衛教、說書、電影賞析換成客語版。';
   }
 
   // 2026/12/17 郭南宏：上排拿掉橫的語言連結、太極拳模擬、無人機模擬飛行；改放聰動 YouTube 各系列，跟著網站語言換成該語言的播放清單
@@ -262,7 +263,7 @@
       if (value !== 'auto' && !supported.includes(value)) return;
       remember(value);
       const target = value === 'auto' ? browserLanguage() : value;
-      const prefix = physical.includes(target) && target !== 'zh-TW' && value !== 'auto' ? target + '/' : '';  // 台語、客語、新語言都在中文網頁上
+      const prefix = physical.includes(target) && target !== 'zh-TW' && value !== 'auto' ? target + '/' : '';  // 韓語、東南亞語言在中文網頁上換字
       const destination = new URL(prefix + page, base);
       destination.hash = location.hash;
       // Keep the explicit language even when storage is disabled or the link is shared.
@@ -289,8 +290,8 @@
     document.querySelectorAll('a[data-page-target]').forEach(link => {
       if (link.closest('[data-no-translate]')) return;
       const original = new URL(link.href, location.href);
-      if (isExtra || isLocal) {
-        // 新語言、台語、客語沒有整份網頁：留在中文網頁，帶上語言
+      if (isExtra) {
+        // 韓語、東南亞語言還沒有整份網頁：留在中文網頁，帶上語言
         original.searchParams.set('lang', selected);
         link.href = original.href;
         return;
