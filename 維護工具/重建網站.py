@@ -7,7 +7,7 @@ from urllib.parse import urlsplit, urlunsplit, unquote, quote
 ROOT = Path(__file__).resolve().parent
 SITE = ROOT.parent
 ASSETS = '社團法人高雄市聰動成長協會_files'
-BASE = 'https://kuonanhong.github.io/SmartAction/'
+BASE = 'https://smartaction.org.tw/'
 LOCALES = ['zh-TW','zh-CN','en','fr','ja','es']
 CC = OpenCC('t2s')
 
