@@ -70,7 +70,7 @@
     if (data.get('website')) { e.preventDefault(); return; }
     if (form.method === 'post' && form.action.startsWith('https:')) return;
     e.preventDefault();
-    const email = config.contactEmail || 'smartaction.service@gmail.com';
+    const email = config.contactEmail || 'smart.action@gmail.com'; // 2026/12/16：協會正確信箱（郭南宏）
     const body = `${tr('姓名：')}${data.get('name')}\n${tr('電子信箱：')}${data.get('email')}\n${tr('連絡電話：')}${data.get('phone') || ''}\n\n${tr('您的訊息：')}\n${data.get('message')}`;
     const subject = tr('協會網站留言：') + String(data.get('name')).replace(/[\r\n]/g,' ');
     const mailto = `mailto:${email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
