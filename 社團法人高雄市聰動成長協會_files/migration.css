@@ -1,0 +1,61 @@
+/* Source layout retained, independent of Strikingly's JavaScript. */
+html {scroll-padding-top: calc(var(--sa-navigation-top, 52px) + 90px)}
+.sa-demo-notice{display:none!important}
+.sa-language-bar,.sa-language-bar *{box-sizing:border-box}
+#sa-live1205{overflow-wrap:anywhere}
+#sa-live1205 iframe{display:block;max-width:100%}
+#sa-live1205 .btn{text-decoration:none}
+.sa-article header,.article-index-page header{flex-wrap:wrap}
+.sa-article header nav,.article-index-page header nav{flex-wrap:wrap;white-space:normal;row-gap:.4rem}
+.sa-article main{max-width:none;margin:0;padding:0}
+.sa-article .sa-post-hero{display:grid;place-content:center;isolation:isolate;background: #23343e center/cover;position:relative;padding:clamp(44px,8vw,110px) 5vw;text-align:center;color:white;min-height:250px}
+.sa-post-hero::before{content:"";position:absolute;inset:0;background:rgba(9,19,28,.65);z-index:-1}
+.sa-post-hero h1{font-size:clamp(27px,3.1vw,46px);line-height:1.42;letter-spacing:.01em;margin:0 auto;max-width:1000px;text-wrap:balance;overflow-wrap:anywhere}
+.sa-post-hero p{margin:1rem auto 0;max-width:850px;line-height:1.6;font-size:20px}
+.sa-post-hero time{margin:.9em auto 0;font-size:16px}
+.sa-content{width:min(100% - 2.5rem,900px);margin:2.4rem auto 4rem;font-size:clamp(18px,1.45vw,21px);line-height:1.8;overflow-wrap:anywhere}
+.sa-content img{height:auto;max-width:100%;display:block;margin:auto}
+.sa-content figure{margin:1.8rem 0}
+.sa-content figcaption{text-align:center;color:#475967;font-size:.88em;line-height:1.55;margin-top:9px}
+.sa-content figure.post-video iframe{width:100%;height:auto;aspect-ratio:16/9;display:block;border:0;background:#151515}
+.sa-content a.post-button{display:block;width:fit-content;max-width:100%;padding:.65em 1.4em;margin:1.2em auto;color:#fff;background:#175d82;text-decoration:none;text-align:center;border-radius:4px}
+.sa-content hr{border:0;border-top:1px solid #d4dce2;margin:2em 0}
+.sa-content .sac{max-width:100%;overflow:auto}
+.sa-content a:hover,.sa-turn a:hover{text-decoration-thickness:2px}
+.sa-original{font-size:.94em;color:#385063;background:#f0f6fa;padding:14px 18px;margin:1rem 0 2rem;border-inline-start:4px solid #31739a}
+.sa-original a{font-weight:600;display:block}
+.sa-summary{margin-block:1.6em}
+.sa-summary summary{cursor:pointer;color:#13527a;font-weight:bold}
+.sa-turn{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:50px auto 0;border-top:1px solid #d4dce2;padding-top:24px;white-space:normal}
+.sa-turn a{overflow-wrap:anywhere;line-height:1.5;text-decoration:none}
+.sa-turn a:last-child{text-align:end}
+.sa-turn small{display:block;margin-bottom:.38em;color:#4e6572}
+.sa-turn a:hover{text-decoration:underline}
+.sa-article .brand,.article-index-page .brand{overflow-wrap:anywhere;min-width:0}
+@media(max-width:700px){
+.sa-article header,.article-index-page header{padding:14px 18px}
+.sa-article header nav,.article-index-page header nav{column-gap:1.2rem;justify-content:center}
+.sa-article .sa-post-hero{min-height:190px}
+.sa-content{margin-top:1.5rem}
+.sa-content :where(p,h1,h2,h3,h4,span,strong){max-width:100%}
+.sa-content [style*="font-size"]{font-size:inherit!important}
+.sa-turn{grid-template-columns:1fr}
+#sa-live1205 .btn{max-width:100%;white-space:normal}
+#section-f_3c39494a-d4cd-4d69-acff-f6ffdd2e0663 .s-title-group :is(h1,h2){overflow-wrap:anywhere;font-size:clamp(19px,5.5vw,28px)!important}
+}
+/* Do not let the invisible clone of the menu dictate the page height. */
+@media(min-width:1101px){
+#s-content .s-navbar-desktop-normal{height:80px!important;min-height:0!important;overflow:hidden!important}
+#s-content .s-navbar-desktop-fixed{padding-block:0!important}
+}
+#s-content .s-blog-entry .s-blog-entry-right{background:linear-gradient(transparent,rgba(0,0,0,.76));text-shadow:0 1px 4px #000}
+#s-content .s-blog-info{color:white}
+#sa-live1205 .card :is(p,div,span,a){line-height:1.5}
+#s-content .s-first-visible-section{padding-top:0!important}
+@media(max-width:1100px){
+#s-content .s-first-visible-section :is(.slick-list,.s-bg-image,.s-slider-section,.s-slider,.slick-slide,.slider-container,.slider,.iosslider){height:56.25vw!important;min-height:0!important;max-height:none!important}
+#s-content .s-first-visible-section .s-bg-image{background-position:center!important;background-size:contain!important}
+}
+@media(max-width:1100px){
+#s-content .s-first-visible-section{margin-top:80px!important}
+}
