@@ -94,13 +94,10 @@
   // 2026/12/17 郭南宏：上排拿掉橫的語言連結、太極拳模擬、無人機模擬飛行；改放聰動 YouTube 各系列，跟著網站語言換成該語言的播放清單
   const CHANNEL = 'UC864taNLKkkpV4EZQa4KjeA';
   const list = id => 'https://www.youtube.com/playlist?list=' + id;
-  const P = {
-    taichi: 'PLSFQlDsijCrs',
-    edu: {'zh-TW':'PLPtsiDVXRrsU', nan:'PLCLdHccq6p2M', hak:'PLHP5wbUS3MU8', 'zh-CN':'PLA7i33X7msKs', en:'PLJGiwG3or3fo', th:'PLR4ZzPAxnjgg', vi:'PLWgoXj8YpNz4', fil:'PLWwWVK_8qyEs', id:'PLCtvtS7KyzYA'},
-    book: {'zh-TW':'PLQ0VrJEOIXHI', nan:'PLKxAlap7cJ54', hak:'PLK5lTb1pkVNY', en:'PLFYvxCVngczc', fr:'PLLkd1EAogIMA'},
-    film: {'zh-TW':'PLON9yAf4tLvM', nan:'PLBvSrkT1ZEww', hak:'PLaZR8dUSPxJI'},
-    members: 'PLlviprd6kPJWdrQHmKo67J-nlw-XWlrwC'
-  };
+  // 2026/12/21 郭南宏：多國語系的聰動太極、衛教、說書、電影賞析都放進上排，跟著網站語言換成該語言的播放清單；
+  // 下面這段清單由 Mac〈聰動官網搬到GitHub/官網YouTube上排_每日更新/更新官網YouTube上排.command〉自動更新（掃 YouTube 上傳紀錄裡的播放清單），每次 YouTube 排隊上傳跑完會自動執行。
+  // 格式：系列 → {語言代碼: 播放清單ID}；沒有該語言的清單時：中文網頁用國語版，其他語言先用英語版（標「英文」），沒有英語版再用國語版（標「中文」）。
+  const P = /*SA_YT_LISTS_BEGIN*/{"taichi":{"zh-TW":"PLSFQlDsijCrs"},"edu":{"zh-TW":"PLPtsiDVXRrsU","nan":"PLCLdHccq6p2M","hak":"PLHP5wbUS3MU8","zh-CN":"PLA7i33X7msKs","en":"PLJGiwG3or3fo","th":"PLR4ZzPAxnjgg","vi":"PLWgoXj8YpNz4","fil":"PLWwWVK_8qyEs","id":"PLCtvtS7KyzYA"},"book":{"zh-TW":"PLQ0VrJEOIXHI","nan":"PLKxAlap7cJ54","hak":"PLK5lTb1pkVNY","en":"PLFYvxCVngczc","fr":"PLLkd1EAogIMA"},"film":{"zh-TW":"PLON9yAf4tLvM","nan":"PLBvSrkT1ZEww","hak":"PLaZR8dUSPxJI","en":"PLEDaqsDPtaMk","zh-CN":"PLJGuQwZmnEzs","ja":"PLTyMvaMZWd9M","ko":"PLItdwEIA9FfU","fr":"PLSWm778_NQKA","es":"PLXJfYB9bse-s","vi":"PLGw8FX2Fe8M4","th":"PLfvSFgukPN_I","id":"PLcInplKBSeNM","ms":"PLBqAtGfkEWOw","fil":"PLEAsKAWv0Txw"},"members":"PLlviprd6kPJWdrQHmKo67J-nlw-XWlrwC","updated":"2026-12-21"}/*SA_YT_LISTS_END*/;
   const LABELS = {
     'zh-TW': {label:'聰動 YouTube', yt:['聰動太極拳','聰動衛教','聰動說書','聰動電影賞析','會員活動','訂閱頻道'], badge:'英文'},
     nan: {label:'聰動 YouTube（台語）', yt:['聰動太極拳','聰動衛教 台語','聰動說書 台語','聰動電影賞析 台語','會員活動','訂閱頻道'], badge:'英文'},
@@ -111,6 +108,8 @@
     ja: {label:'聰動 YouTube', yt:['太極拳','健康教育','ブックトーク','映画トーク','会員活動','チャンネル登録'], badge:'英語'},
     es: {label:'SmartAction YouTube', yt:['Taichí','Charlas de salud','Charlas de libros','Cine','Socios','Suscribirse'], badge:'inglés'}
   };
+  // 沒有該語言、也沒有英語版時，改用國語版，旁邊標「中文」
+  const ZH_BADGE = {en:'Chinese', fr:'chinois', ja:'中国語', es:'chino', ko:'중국어', vi:'tiếng Trung', th:'จีน', id:'Mandarin', ms:'Cina', fil:'Chinese'};
   const FOLLOW = {
     'zh-TW': ['加入 LINE 小聰', '聰動 Facebook'], nan: ['加入 LINE 小聰', '聰動 Facebook'], hak: ['加入 LINE 小聰', '聰動 Facebook'],
     'zh-CN': ['加入 LINE 小聪', '聪动 Facebook'], en: ['Add us on LINE', 'Facebook'], fr: ['Nous ajouter sur LINE', 'Facebook'],
@@ -121,19 +120,23 @@
   const hl = {'zh-TW':'zh-TW',nan:'zh-TW',hak:'zh-TW','zh-CN':'zh-CN',en:'en',fr:'fr',ja:'ja',es:'es',ko:'ko',vi:'vi',th:'th',id:'id',ms:'ms',fil:'fil'}[selected] || 'en';
   const zh = selected === 'zh-TW' || selected === 'zh-CN' || isLocal;
   function seriesLinks(names) {
-    // 有該語言的清單就用該語言；沒有就用英文版（中文網站用國語版），旁邊標「英文」
+    // 有該語言的清單就用該語言；沒有：中文網頁用國語版，其他語言用英語版（標「英文」），再沒有就用國語版（標「中文」）
     const pick = (map) => {
+      if (typeof map === 'string') return [map, ''];
       if (map[selected]) return [map[selected], ''];
-      if (zh) return [map['zh-TW'], ''];
-      return [map.en, selected === 'en' ? '' : names.badge];
+      if (zh && map['zh-TW']) return [map['zh-TW'], ''];
+      if (map.en) return [map.en, selected === 'en' ? '' : names.badge];
+      return [map['zh-TW'], ZH_BADGE[selected] || 'Chinese'];
     };
-    const edu = pick(P.edu), book = pick(P.book);
+    const taichi = pick(P.taichi), edu = pick(P.edu), book = pick(P.book), film = pick(P.film);
+    if (taichi[0] === P.taichi['zh-TW']) taichi[1] = ''; // 太極拳以動作為主，國語版不另標「中文」
     const items = [
-      ['taichi', list(P.taichi), names.yt[0], ''],
+      ['taichi', list(taichi[0]), names.yt[0], taichi[1]],
       ['edu', list(edu[0]), names.yt[1], edu[1]],
-      ['book', list(book[0]), names.yt[2], book[1]]
+      ['book', list(book[0]), names.yt[2], book[1]],
+      ['film', list(film[0]), names.yt[3], film[1]]
     ];
-    if (zh) items.push(['film', list(P.film[selected] || P.film['zh-TW']), names.yt[3], ''], ['members', list(P.members), names.yt[4], '']);
+    if (zh) items.push(['members', list(P.members), names.yt[4], '']);
     items.push(['subscribe', 'https://www.youtube.com/channel/' + CHANNEL + '?sub_confirmation=1', names.yt[5], '']);
     // 2026/12/17 04:03 郭南宏：除了訂閱 YouTube，也加「加入 LINE 官方帳號（小聰）」「看聰動 Facebook」
     const f = FOLLOW[selected] || FOLLOW.en;
