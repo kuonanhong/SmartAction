@@ -56,8 +56,13 @@
     location.replace(destination.href);
     return;
   }
-  const english = config.translations?.en || {};
-  let dictionary = isExtra ? {} : (config.translations?.[selected] || {});
+  // 2026/12/22 郭南宏「官網開得慢、語言選單要 10 種以上」：翻譯拆成每個語言一個檔（language-data-<語言>.js），
+  // 只載入要用的那一份；繁體中文、台語、客語不用載入，韓語與東南亞語言載入英文那份當備用
+  const DATA_V = /*SA_DATA_V*/{"en":"9ac2801751","es":"eb75073736","fr":"10552fdb99","ja":"720fd34890","zh-CN":"eeef6e367a"}/*SA_DATA_V_END*/;
+  const dicts = () => (window.SmartActionI18n && window.SmartActionI18n.translations) || config.translations || {};
+  const dataLang = isExtra ? 'en' : (selected !== 'zh-TW' && !isLocal && physical.includes(selected) ? selected : '');
+  let english = dicts().en || {};
+  let dictionary = isExtra ? {} : (dicts()[selected] || {});
   const tr = text => Object.prototype.hasOwnProperty.call(dictionary, text) ? dictionary[text]
     : isExtra && Object.prototype.hasOwnProperty.call(english, text) ? english[text] : text;
   window.SmartActionLanguage = {locale:selected, tr, matchLanguage};
@@ -328,20 +333,33 @@
     const observer = new ResizeObserver(positionNavigation);
     [bar, note, notice].filter(Boolean).forEach(el => observer.observe(el));
   }
-  if (isExtra) {
-    // 只有選了韓語、東南亞語言才載入這份翻譯
-    const fallback = {label:'SmartAction YouTube', yt:LABELS.en.yt, badge:'English'};
-    const load = document.createElement('script');
-    load.src = new URL('language-more.js?v=20261217', script ? script.src : new URL('社團法人高雄市聰動成長協會_files/', base)).href;
-    load.onload = () => {
-      const data = (window.SmartActionI18nMore || {})[selected] || {};
-      dictionary = data.t || {};
-      const ui = data.ui || {};
-      start({label: ui.yt_label || fallback.label, yt: ui.yt || fallback.yt, badge: ui.en_badge || fallback.badge});
-    };
-    load.onerror = () => start(fallback);
-    document.head.appendChild(load);
-  } else {
+  const scriptBase = script ? script.src : new URL('社團法人高雄市聰動成長協會_files/', base).href;
+  const loadScript = name => new Promise(resolve => {
+    const el = document.createElement('script');
+    el.src = new URL(name, scriptBase).href;
+    el.onload = () => resolve(true);
+    el.onerror = () => resolve(false);
+    document.head.appendChild(el);
+  });
+  const waits = [];
+  if (dataLang && !dicts()[dataLang]) waits.push(loadScript('language-data-' + dataLang + '.js?v=' + (DATA_V[dataLang] || '1')));
+  // 只有選了韓語、東南亞語言才載入這份翻譯
+  if (isExtra) waits.push(loadScript('language-more.js?v=20261217'));
+  if (!waits.length) {
     start(LABELS[selected] || LABELS.en);
+  } else {
+    Promise.all(waits).then(() => {
+      english = dicts().en || {};
+      if (isExtra) {
+        const fallback = {label:'SmartAction YouTube', yt:LABELS.en.yt, badge:'English'};
+        const data = (window.SmartActionI18nMore || {})[selected] || {};
+        dictionary = data.t || {};
+        const ui = data.ui || {};
+        start(data.t ? {label: ui.yt_label || fallback.label, yt: ui.yt || fallback.yt, badge: ui.en_badge || fallback.badge} : fallback);
+      } else {
+        dictionary = dicts()[selected] || {};
+        start(LABELS[selected] || LABELS.en);
+      }
+    });
   }
 })();

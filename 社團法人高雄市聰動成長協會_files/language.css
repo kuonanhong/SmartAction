@@ -33,3 +33,5 @@ html:not([lang^="zh"]):not([lang="ja"]) .s-navbar-desktop-fixed .s-nav-btn a{tex
  .s-mobile-nav-bar{position:static!important;margin:0!important}
  .navbar-drawer.sa-open{top:calc(var(--sa-navigation-top,var(--sa-language-height)) + 70px)!important;max-height:calc(100vh - var(--sa-navigation-top,var(--sa-language-height)) - 126px)!important}
 }
+/* 0002 2026-12-22 */
+.sa-language-links{display:none!important}
