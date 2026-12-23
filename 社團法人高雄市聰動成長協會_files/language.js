@@ -5,8 +5,9 @@
   // 有整份翻譯網頁（en/ fr/ ja/ es/ zh-CN/；12/17 起台語 nan/、客語 hak/）的語言
   const physical = ['zh-TW', 'zh-CN', 'en', 'fr', 'ja', 'es', 'nan', 'hak'];
   // 2026/12/17：韓語與東南亞語言，在原本的中文網頁上直接換字（language-more.js）；沒翻到的字先用英文
-  const extra = ['ko', 'vi', 'th', 'id', 'ms', 'fil'];
-  const extraNames = {ko:'한국어', vi:'Tiếng Việt', th:'ภาษาไทย', id:'Bahasa Indonesia', ms:'Bahasa Melayu', fil:'Filipino'};
+  const extra = ['ko', 'vi', 'th', 'id', 'ms', 'fil', 'de', 'pt', 'it', 'ru', 'hi', 'tr'];
+  const extraNames = {ko:'한국어', vi:'Tiếng Việt', th:'ภาษาไทย', id:'Bahasa Indonesia', ms:'Bahasa Melayu', fil:'Filipino', de:'Deutsch', pt:'Português', it:'Italiano', ru:'Русский', hi:'हिन्दी', tr:'Türkçe'};
+  // 2026/12/23 郭南宏「官網外國語言數目還這麼少？請再增加5個以上」→ 加德、葡、義、俄、印地、土耳其語（language-more-<語言>.js，只在選了那個語言時才載入；沒翻到的字先用英文）
   // 2026/12/17 03:10 郭南宏：台灣地區可選國語、台語、客語 → YouTube 那排換成台語版／客語版播放清單；
   // 03:20「全站完整翻譯…先做臺語、客語」→ 台語 nan/、客語 hak/ 整份網頁（台語漢字、客語漢字，AI 初稿）
   const local = ['nan', 'hak'];
@@ -33,7 +34,7 @@
       const lang = matchLanguage(tag);
       if (lang) return lang;
     }
-    // 其他語言的瀏覽器（德、俄…）先給英文；中文瀏覽器維持繁體中文
+    // 其他語言的瀏覽器（阿拉伯、荷蘭…）先給英文；中文瀏覽器維持繁體中文
     return /^zh/i.test(String(tags[0] || '')) || !tags[0] ? 'zh-TW' : 'en';
   }
   function remember(choice) {
@@ -120,7 +121,13 @@
     th: ['เพลย์ลิสต์ไทเก๊กทั้งหมด', 'วิดีโอไทเก๊กทั้งหมด (โค้ช Ko Ming-hui)', 'วิดีโอ'],
     id: ['Semua playlist taichi', 'Semua video taichi (Pelatih Ko Ming-hui)', 'video'],
     ms: ['Semua senarai main tai chi', 'Semua video tai chi (Jurulatih Ko Ming-hui)', 'video'],
-    fil: ['Lahat ng tai chi playlist', 'Lahat ng tai chi video (Coach Ko Ming-hui)', 'video']
+    fil: ['Lahat ng tai chi playlist', 'Lahat ng tai chi video (Coach Ko Ming-hui)', 'video'],
+    de: ['Alle Tai-Chi-Playlists', 'Alle Tai-Chi-Videos (Trainer Ko Ming-hui)', 'Videos'],
+    pt: ['Todas as playlists de tai chi', 'Todos os vídeos de tai chi (treinador Ko Ming-hui)', 'vídeos'],
+    it: ['Tutte le playlist di tai chi', 'Tutti i video di tai chi (maestro Ko Ming-hui)', 'video'],
+    ru: ['Все плейлисты тайцзи', 'Все видео тайцзи (тренер Ко Мин-хуэй)', 'видео'],
+    hi: ['ताई ची की सभी प्लेलिस्ट', 'ताई ची के सभी वीडियो (कोच Ko Ming-hui)', 'वीडियो'],
+    tr: ['Tüm tai chi oynatma listeleri', 'Tüm tai chi videoları (Antrenör Ko Ming-hui)', 'video']
   };
   const LABELS = {
     'zh-TW': {label:'聰動 YouTube', yt:['聰動太極拳','聰動衛教','聰動說書','聰動電影賞析','會員活動','訂閱頻道'], badge:'英文'},
@@ -133,15 +140,17 @@
     es: {label:'SmartAction YouTube', yt:['Taichí','Charlas de salud','Charlas de libros','Cine','Socios','Suscribirse'], badge:'inglés'}
   };
   // 沒有該語言、也沒有英語版時，改用國語版，旁邊標「中文」
-  const ZH_BADGE = {en:'Chinese', fr:'chinois', ja:'中国語', es:'chino', ko:'중국어', vi:'tiếng Trung', th:'จีน', id:'Mandarin', ms:'Cina', fil:'Chinese'};
+  const ZH_BADGE = {en:'Chinese', fr:'chinois', ja:'中国語', es:'chino', ko:'중국어', vi:'tiếng Trung', th:'จีน', id:'Mandarin', ms:'Cina', fil:'Chinese', de:'Chinesisch', pt:'chinês', it:'cinese', ru:'кит.', hi:'चीनी', tr:'Çince'};
   const FOLLOW = {
     'zh-TW': ['加入 LINE 小聰', '聰動 Facebook'], nan: ['加入 LINE 小聰', '聰動 Facebook'], hak: ['加入 LINE 小聰', '聰動 Facebook'],
     'zh-CN': ['加入 LINE 小聪', '聪动 Facebook'], en: ['Add us on LINE', 'Facebook'], fr: ['Nous ajouter sur LINE', 'Facebook'],
     ja: ['LINE で友だち追加', 'Facebook'], es: ['Agréganos en LINE', 'Facebook'], ko: ['LINE 친구 추가', 'Facebook'],
     vi: ['Kết bạn LINE', 'Facebook'], th: ['เพิ่มเพื่อน LINE', 'Facebook'], id: ['Tambah teman LINE', 'Facebook'],
-    ms: ['Tambah rakan LINE', 'Facebook'], fil: ['I-add kami sa LINE', 'Facebook']
+    ms: ['Tambah rakan LINE', 'Facebook'], fil: ['I-add kami sa LINE', 'Facebook'],
+    de: ['Bei LINE hinzufügen', 'Facebook'], pt: ['Adicione-nos no LINE', 'Facebook'], it: ['Aggiungici su LINE', 'Facebook'],
+    ru: ['Добавить в LINE', 'Facebook'], hi: ['LINE पर जोड़ें', 'Facebook'], tr: ['LINE’da ekleyin', 'Facebook']
   };
-  const hl = {'zh-TW':'zh-TW',nan:'zh-TW',hak:'zh-TW','zh-CN':'zh-CN',en:'en',fr:'fr',ja:'ja',es:'es',ko:'ko',vi:'vi',th:'th',id:'id',ms:'ms',fil:'fil'}[selected] || 'en';
+  const hl = {'zh-TW':'zh-TW',nan:'zh-TW',hak:'zh-TW','zh-CN':'zh-CN',en:'en',fr:'fr',ja:'ja',es:'es',ko:'ko',vi:'vi',th:'th',id:'id',ms:'ms',fil:'fil',de:'de',pt:'pt',it:'it',ru:'ru',hi:'hi',tr:'tr'}[selected] || 'en';
   const zh = selected === 'zh-TW' || selected === 'zh-CN' || isLocal;
   function seriesLinks(names) {
     // 有該語言的清單就用該語言；沒有：中文網頁用國語版，其他語言用英語版（標「英文」），再沒有就用國語版（標「中文」）
@@ -343,7 +352,13 @@
     th: ['วิดีโอ: วิธีบริจาคออนไลน์ (ECPay)', 'ทีละขั้นตอนบนมือถือ (ภาษาอังกฤษ)', 'ภาษาอื่น:'],
     id: ['Video: cara berdonasi online (ECPay)', 'Langkah demi langkah di ponsel (bahasa Inggris)', 'Bahasa lain:'],
     ms: ['Video: cara menderma dalam talian (ECPay)', 'Langkah demi langkah di telefon (bahasa Inggeris)', 'Bahasa lain:'],
-    fil: ['Video: paano mag-donate online (ECPay)', 'Hakbang-hakbang sa telepono (Ingles)', 'Ibang wika:']
+    fil: ['Video: paano mag-donate online (ECPay)', 'Hakbang-hakbang sa telepono (Ingles)', 'Ibang wika:'],
+    de: ['Video: online spenden (ECPay)', 'Schritt für Schritt am Handy (Englisch)', 'Andere Sprachen:'],
+    pt: ['Vídeo: como doar online (ECPay)', 'Passo a passo no celular (em inglês)', 'Outros idiomas:'],
+    it: ['Video: come donare online (ECPay)', 'Passo dopo passo sul telefono (in inglese)', 'Altre lingue:'],
+    ru: ['Видео: как сделать пожертвование онлайн (ECPay)', 'Пошагово на телефоне (на английском)', 'Другие языки:'],
+    hi: ['वीडियो: ऑनलाइन दान कैसे करें (ECPay)', 'फ़ोन पर चरण-दर-चरण (अंग्रेज़ी में)', 'अन्य भाषाएँ:'],
+    tr: ['Video: çevrimiçi bağış nasıl yapılır (ECPay)', 'Telefonda adım adım (İngilizce)', 'Diğer diller:']
   };
   document.querySelectorAll('.sa-ecpay-video').forEach(box => {
     const id = ECPAY[selected] || ECPAY.en;
@@ -462,7 +477,9 @@
   const waits = [];
   if (dataLang && !dicts()[dataLang]) waits.push(loadScript('language-data-' + dataLang + '.js?v=' + (DATA_V[dataLang] || '1')));
   // 只有選了韓語、東南亞語言才載入這份翻譯
-  if (isExtra) waits.push(loadScript('language-more.js?v=20261217'));
+  // 2026/12/23：德、葡、義、俄、印地、土耳其語各一個檔（language-more-<語言>.js），只載入選到的那一份；數字是版本
+  const MORE_FILES = /*SA_MORE_FILES*/{"de":"daceffead9","pt":"e6998062fd","it":"a873708a88","ru":"c8f52ee4db","hi":"6904183c1d","tr":"61cc92dd64"}/*SA_MORE_FILES_END*/;
+  if (isExtra) waits.push(loadScript(MORE_FILES[selected] ? 'language-more-' + selected + '.js?v=' + MORE_FILES[selected] : 'language-more.js?v=20261217'));
   if (!waits.length) {
     start(LABELS[selected] || LABELS.en);
   } else {
