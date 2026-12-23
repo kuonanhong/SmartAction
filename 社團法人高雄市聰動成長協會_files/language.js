@@ -103,6 +103,25 @@
   // 下面這段清單由 Mac〈聰動官網搬到GitHub/官網YouTube上排_每日更新/更新官網YouTube上排.command〉自動更新（掃 YouTube 上傳紀錄裡的播放清單），每次 YouTube 排隊上傳跑完會自動執行。
   // 格式：系列 → {語言代碼: 播放清單ID}；沒有該語言的清單時：中文網頁用國語版，其他語言先用英語版（標「英文」），沒有英語版再用國語版（標「中文」）。
   const P = /*SA_YT_LISTS_BEGIN*/{"taichi":{"zh-TW":"PLSFQlDsijCrs"},"edu":{"zh-TW":"PLPtsiDVXRrsU","nan":"PLCLdHccq6p2M","hak":"PLHP5wbUS3MU8","zh-CN":"PLA7i33X7msKs","en":"PLJGiwG3or3fo","th":"PLR4ZzPAxnjgg","vi":"PLWgoXj8YpNz4","fil":"PLWwWVK_8qyEs","id":"PLCtvtS7KyzYA"},"book":{"zh-TW":"PLQ0VrJEOIXHI","nan":"PLKxAlap7cJ54","hak":"PLK5lTb1pkVNY","en":"PLFYvxCVngczc","fr":"PLLkd1EAogIMA"},"film":{"zh-TW":"PLON9yAf4tLvM","nan":"PLBvSrkT1ZEww","hak":"PLaZR8dUSPxJI","en":"PLEDaqsDPtaMk","zh-CN":"PLJGuQwZmnEzs","ja":"PLTyMvaMZWd9M","ko":"PLItdwEIA9FfU","fr":"PLSWm778_NQKA","es":"PLXJfYB9bse-s","vi":"PLGw8FX2Fe8M4","th":"PLfvSFgukPN_I","id":"PLcInplKBSeNM","ms":"PLBqAtGfkEWOw","fil":"PLEAsKAWv0Txw"},"members":"PLlviprd6kPJWdrQHmKo67J-nlw-XWlrwC","updated":"2026-12-21"}/*SA_YT_LISTS_END*/;
+  // 2026/12/23 郭南宏：「聰動太極拳」不只 11 月的上課情形：按下去列出聰動 YouTube 上所有太極拳的播放清單，第一個是「全部影片」。
+  // 這一段是 [播放清單 ID, 名稱]（第三格可以放部數，不放就不顯示）；第一筆固定是「全部影片」。
+  // Mac〈聰動官網搬到GitHub/官網YouTube上排_每日更新/sync_taichi_menu.py〉會自動把 YouTube 上新的太極拳播放清單加進兩個記號之間。
+  const TAICHI = /*SA_YT_TAICHI_BEGIN*/[["PLJ4wHqnjc0Xo","聰動太極拳｜全部影片（柯明輝老師）"],["PLJNezJuXYTlA","2026年12月"],["PLSFQlDsijCrs","聰動太極拳班 2026/11 柯明輝老師"],["PLWr7pyH7G6Ug","2026/12/14(ㄧ)第十二堂課"],["PLM3JADBWmh6o","熱身與伸展"],["PLPv_mRyYXqcU","太極步｜貓步前進與倒退"],["PLLqacXJffwDI","太極步進階-太極爬行"],["PLR8wwB5sZCiM","太極第一式｜開步預備"],["PLOjqJlFYMtv4","太極第二式｜攬鵲尾"],["PLGJV7kgFPbzQ","課堂複習｜太極步與第一、第二式"],["PLP5tXDZwDPgM","哼、哈二將丹田氣功"],["PLIkg6s1UQtdQ","太極拳｜復健與健康觀念"],["PLSOGzczLqiq0","聰動太極｜太極拳與健康"],["PLe9c2d4McDmw","衛武營太極演練"],["PLP4S-hWiZFXg","柯明輝教練太極拳表演｜Coach Ko Ming-hui Tai Chi Performances"]]/*SA_YT_TAICHI_END*/;
+  // [選單標題, 第一筆在非中文網頁上的名稱, 部數的單位]
+  const TAICHI_TEXT = {
+    'zh-TW': ['聰動太極拳的全部播放清單', '全部影片', '部'],
+    'zh-CN': ['聪动太极拳的全部播放清单', '全部影片', '部'],
+    en: ['All tai chi playlists', 'All tai chi videos (Coach Ko Ming-hui)', 'videos'],
+    fr: ['Toutes les playlists de tai-chi', 'Toutes les vidéos de tai-chi (coach Ko Ming-hui)', 'vidéos'],
+    ja: ['太極拳の再生リスト一覧', '太極拳のすべての動画（柯明輝コーチ）', '本'],
+    es: ['Todas las listas de taichí', 'Todos los vídeos de taichí (entrenador Ko Ming-hui)', 'vídeos'],
+    ko: ['태극권 재생목록 전체', '태극권 전체 영상 (Ko Ming-hui 코치)', '개'],
+    vi: ['Tất cả danh sách phát thái cực quyền', 'Tất cả video thái cực quyền (HLV Ko Ming-hui)', 'video'],
+    th: ['เพลย์ลิสต์ไทเก๊กทั้งหมด', 'วิดีโอไทเก๊กทั้งหมด (โค้ช Ko Ming-hui)', 'วิดีโอ'],
+    id: ['Semua playlist taichi', 'Semua video taichi (Pelatih Ko Ming-hui)', 'video'],
+    ms: ['Semua senarai main tai chi', 'Semua video tai chi (Jurulatih Ko Ming-hui)', 'video'],
+    fil: ['Lahat ng tai chi playlist', 'Lahat ng tai chi video (Coach Ko Ming-hui)', 'video']
+  };
   const LABELS = {
     'zh-TW': {label:'聰動 YouTube', yt:['聰動太極拳','聰動衛教','聰動說書','聰動電影賞析','會員活動','訂閱頻道'], badge:'英文'},
     nan: {label:'聰動 YouTube（台語）', yt:['聰動太極拳','聰動衛教 台語','聰動說書 台語','聰動電影賞析 台語','會員活動','訂閱頻道'], badge:'英文'},
@@ -135,6 +154,7 @@
     };
     const taichi = pick(P.taichi), edu = pick(P.edu), book = pick(P.book), film = pick(P.film);
     if (taichi[0] === P.taichi['zh-TW']) taichi[1] = ''; // 太極拳以動作為主，國語版不另標「中文」
+    if (TAICHI.length) { taichi[0] = TAICHI[0][0]; taichi[1] = ''; } // 2026/12/23：按鈕本身連到「全部影片」；其他清單在按下去的選單裡
     const items = [
       ['taichi', list(taichi[0]), names.yt[0], taichi[1]],
       ['edu', list(edu[0]), names.yt[1], edu[1]],
@@ -147,6 +167,93 @@
     const f = FOLLOW[selected] || FOLLOW.en;
     items.push(['line', 'https://line.me/R/ti/p/%40smartaction', f[0], ''], ['facebook', 'https://www.facebook.com/smartaction.KS/', f[1], '']);
     return items;
+  }
+  // 2026/12/23 郭南宏：太極拳按鈕按下去的選單，列出 TAICHI 裡全部的播放清單
+  const TM = {a: null, panel: null, bound: false};
+  function taichiPlace() {
+    const a = TM.a, panel = TM.panel;
+    if (!a || !panel || panel.hidden) return;
+    const r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    if (!a.isConnected || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return taichiClose();
+    const w = Math.min(400, vw - 16);
+    panel.style.width = w + 'px';
+    panel.style.left = Math.max(8, Math.min(r.left, vw - w - 8)) + 'px';
+    panel.style.top = (r.bottom + 6) + 'px';
+    panel.style.maxHeight = Math.max(140, vh - r.bottom - 16) + 'px';
+  }
+  function taichiClose() { if (TM.panel && !TM.panel.hidden) { TM.panel.hidden = true; if (TM.a) TM.a.setAttribute('aria-expanded', 'false'); } }
+  function taichiOpen() { if (TM.panel) { TM.panel.hidden = false; TM.a.setAttribute('aria-expanded', 'true'); taichiPlace(); } }
+  function taichiMenu(a) {
+    const old = document.getElementById('sa-yt-taichi-panel');
+    if (old) old.remove();
+    const t = TAICHI_TEXT[selected] || (zh ? TAICHI_TEXT['zh-TW'] : TAICHI_TEXT.en);
+    const panel = document.createElement('div');
+    panel.id = 'sa-yt-taichi-panel';
+    panel.className = 'sa-yt-panel notranslate';
+    panel.hidden = true;
+    panel.dataset.noTranslate = '';
+    panel.setAttribute('translate', 'no');
+    panel.setAttribute('role', 'group');
+    panel.setAttribute('aria-label', t[0]);
+    const head = document.createElement('p');
+    head.className = 'sa-yt-panel-head';
+    head.textContent = t[0] + (zh ? '（' + TAICHI.length + ' 個）' : ' (' + TAICHI.length + ')');
+    panel.append(head);
+    TAICHI.forEach((row, i) => {
+      const link = document.createElement('a');
+      const url = new URL(list(row[0]));
+      url.searchParams.set('hl', hl);
+      link.href = url.href;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.className = 'sa-yt-item' + (i === 0 ? ' sa-yt-item-all' : '');
+      link.dataset.saYt = 'taichi-' + (i + 1);
+      const name = document.createElement('span');
+      name.textContent = i === 0 && !zh ? t[1] : row[1];
+      link.append(name);
+      if (row[2]) {
+        const count = document.createElement('small');
+        count.textContent = row[2] + ' ' + t[2];
+        link.append(count);
+      }
+      link.addEventListener('click', () => taichiClose());
+      panel.append(link);
+    });
+    document.body.append(panel);
+    TM.a = a;
+    TM.panel = panel;
+    a.classList.add('sa-yt-has-menu');
+    a.setAttribute('role', 'button');
+    a.setAttribute('aria-haspopup', 'true');
+    a.setAttribute('aria-expanded', 'false');
+    a.setAttribute('aria-controls', panel.id);
+    // 一般點按：打開選單；Ctrl／⌘／Shift／中鍵點按：照連結直接開「全部影片」
+    a.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
+      event.preventDefault();
+      if (panel.hidden) taichiOpen(); else taichiClose();
+    });
+    a.addEventListener('keydown', event => {
+      if (event.key === ' ' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        taichiOpen();
+        const first = panel.querySelector('a');
+        if (first) first.focus();
+      }
+    });
+    if (TM.bound) return;
+    TM.bound = true;
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !TM.panel || TM.panel.hidden) return;
+      const inside = TM.panel.contains(document.activeElement);
+      taichiClose();
+      if (inside && TM.a) TM.a.focus();
+    });
+    document.addEventListener('click', event => {
+      if (TM.panel && !TM.panel.hidden && !TM.panel.contains(event.target) && !(TM.a && TM.a.contains(event.target))) taichiClose();
+    });
+    window.addEventListener('resize', taichiPlace);
+    window.addEventListener('scroll', taichiPlace, {passive: true, capture: true});
   }
   function buildYouTubeRow(names) {
     if (!bar) return;
@@ -179,6 +286,7 @@
         a.append(' ', b);
       }
       nav.append(a);
+      if (id === 'taichi' && TAICHI.length > 1) taichiMenu(a);
     }
     const links = bar.querySelector('.sa-language-links');
     bar.insertBefore(nav, links || null);
@@ -203,6 +311,16 @@
       '.sa-language-bar .sa-yt-fb{background:#1877f2;border-color:#1877f2;color:#fff}',
       '.sa-language-bar .sa-yt-fb:hover{background:#0f5fc7;color:#fff}',
       '.sa-yt-link small{font-size:11px;font-weight:600;padding:0 5px;border-radius:8px;background:#eef2f4;color:#516772}',
+      '.sa-language-bar .sa-yt-has-menu::after{content:"\\25BE";font-size:12px;line-height:1;margin-left:1px}',
+      '.sa-yt-panel{position:fixed;z-index:1900;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:8px;border:1px solid #c9d9e1;border-radius:12px;background:#fff;box-shadow:0 10px 28px rgba(16,42,51,.22);font:15px/1.4 system-ui,sans-serif;color:#203944;text-align:left}',
+      '.sa-yt-panel[hidden]{display:none}',
+      '.sa-yt-panel .sa-yt-panel-head{margin:2px 6px 6px;padding:0;font-size:13px;font-weight:700;color:#516772}',
+      '.sa-yt-panel .sa-yt-item{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;padding:6px 10px;border-radius:8px;box-sizing:border-box;color:#073f3a;text-decoration:none;font-weight:600}',
+      '.sa-yt-panel .sa-yt-item:hover,.sa-yt-panel .sa-yt-item:focus-visible{background:#eef7f5}',
+      '.sa-yt-panel .sa-yt-item:focus-visible{outline:3px solid #135e98;outline-offset:-3px}',
+      '.sa-yt-panel .sa-yt-item-all{background:#07574f;color:#fff;margin-bottom:4px}',
+      '.sa-yt-panel .sa-yt-item-all:hover,.sa-yt-panel .sa-yt-item-all:focus-visible{background:#033c36;color:#fff}',
+      '.sa-yt-panel .sa-yt-item small{flex:0 0 auto;font-size:12px;font-weight:600;padding:1px 7px;border-radius:9px;background:#eef2f4;color:#516772;white-space:nowrap}',
       '.sa-language-bar a:focus-visible,.sa-language-bar select:focus-visible{outline:3px solid #135e98;outline-offset:2px}',
       '@media(max-width:980px){.sa-language-bar.sa-has-yt-row{display:flex;flex-wrap:wrap;padding:6px 12px;gap:6px 8px;font-size:14px}',
       '.sa-language-bar.sa-has-yt-row label{display:none}',
