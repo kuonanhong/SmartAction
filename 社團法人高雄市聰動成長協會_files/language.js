@@ -370,6 +370,47 @@
       set('title', t[0]); set('sub', t[1]); set('others', t[2]);
     }
   });
+  /*SA_FUND_VIDEOS*/
+  // 2026/12/24 郭南宏：綠界教學旁再加「聰動二十年」「募款影片《一起走的路》」兩顆按鈕（國台客英；其他外語先連英語版，還沒有英語版就連國語版）
+  // 台語、客語、英語版上傳後，在下面補上影片編號（zh 國語、nan 台語、hak 客語、en 英語），「其他語言」那一行會自動出現。
+  const SA_FUND_VIDEOS = {
+    twenty: {zh: 'VX5usOmx1f4'},
+    walk: {zh: 'nVRcPuwUt9I'}
+  };
+  const SA_FUND_TEXT = {"zh-TW": ["聰動二十年｜這條路，一起走", "33 分鐘紀錄影片・中英字幕", "募款影片《一起走的路》", "巴金森病友與家屬的真實故事・中英字幕"], "nan": ["聰動二十年｜這條路，一起走", "33 分鐘紀錄影片・中英字幕", "募款影片《一起走的路》", "巴金森病友與家屬的真實故事・中英字幕"], "hak": ["聰動二十年｜這條路，一起走", "33 分鐘紀錄影片・中英字幕", "募款影片《一起走的路》", "巴金森病友與家屬的真實故事・中英字幕"], "zh-CN": ["聪动二十年｜这条路，一起走", "33 分钟纪录影片・中英字幕", "募款影片《一起走的路》", "帕金森病友与家属的真实故事・中英字幕"], "en": ["SmartAction at 20 | Walking This Road Together", "33-min documentary · English subtitles", "Fundraising film: Walking Together", "Real stories of people with Parkinson's and their families · English subtitles"], "ja": ["スマートアクション20年｜この道を、ともに", "33分のドキュメンタリー・英語字幕", "募金ムービー『ともに歩む道』", "パーキンソン病の患者と家族の実話・英語字幕"], "ko": ["스마트액션 20년 | 이 길을 함께", "33분 다큐멘터리 · 영어 자막", "모금 영상 〈함께 걷는 길〉", "파킨슨병 환우와 가족의 실제 이야기 · 영어 자막"], "fr": ["SmartAction, 20 ans | Faire ce chemin ensemble", "Documentaire de 33 min · sous-titres anglais", "Film de collecte : Marcher ensemble", "Témoignages de malades de Parkinson et de leurs familles · sous-titres anglais"], "es": ["SmartAction, 20 años | Recorrer este camino juntos", "Documental de 33 min · subtítulos en inglés", "Video solidario: Caminar juntos", "Historias reales de personas con Parkinson y sus familias · subtítulos en inglés"], "vi": ["SmartAction 20 năm | Cùng nhau đi con đường này", "Phim tài liệu 33 phút · phụ đề tiếng Anh", "Phim gây quỹ: Cùng nhau bước đi", "Câu chuyện thật của người bệnh Parkinson và gia đình · phụ đề tiếng Anh"], "th": ["20 ปีสมาร์ทแอคชัน | เดินเส้นทางนี้ไปด้วยกัน", "สารคดี 33 นาที · คำบรรยายภาษาอังกฤษ", "วิดีโอระดมทุน: เดินไปด้วยกัน", "เรื่องจริงของผู้ป่วยพาร์กินสันและครอบครัว · คำบรรยายภาษาอังกฤษ"], "id": ["20 Tahun SmartAction | Menempuh jalan ini bersama", "Film dokumenter 33 menit · teks bahasa Inggris", "Video penggalangan dana: Berjalan Bersama", "Kisah nyata penderita Parkinson dan keluarganya · teks bahasa Inggris"], "ms": ["20 Tahun SmartAction | Menempuh jalan ini bersama", "Dokumentari 33 minit · sari kata bahasa Inggeris", "Video kutipan derma: Berjalan Bersama", "Kisah benar pesakit Parkinson dan keluarga · sari kata bahasa Inggeris"], "fil": ["20 Taon ng SmartAction | Sama-samang tahakin ang landas", "33-minutong dokumentaryo · English subtitles", "Fundraising video: Sama-samang Lumakad", "Totoong kuwento ng may Parkinson's at ng kanilang pamilya · English subtitles"], "de": ["20 Jahre SmartAction | Diesen Weg gemeinsam gehen", "Dokumentarfilm, 33 Min. · englische Untertitel", "Spendenfilm: Gemeinsam gehen", "Wahre Geschichten von Menschen mit Parkinson und ihren Familien · englische Untertitel"], "pt": ["20 anos de SmartAction | Percorrer este caminho juntos", "Documentário de 33 min · legendas em inglês", "Vídeo de arrecadação: Caminhar juntos", "Histórias reais de pessoas com Parkinson e suas famílias · legendas em inglês"], "it": ["20 anni di SmartAction | Percorrere questa strada insieme", "Documentario di 33 min · sottotitoli in inglese", "Video di raccolta fondi: Camminare insieme", "Storie vere di persone con il Parkinson e delle loro famiglie · sottotitoli in inglese"], "ru": ["SmartAction — 20 лет | Пройти этот путь вместе", "Документальный фильм, 33 мин · английские субтитры", "Фильм для сбора средств: «Идти вместе»", "Реальные истории людей с болезнью Паркинсона и их семей · английские субтитры"], "hi": ["स्मार्टऐक्शन के 20 वर्ष | यह राह, साथ मिलकर", "33 मिनट का वृत्तचित्र · अंग्रेज़ी उपशीर्षक", "धन-संग्रह फ़िल्म: साथ चलें", "पार्किंसन से पीड़ित लोगों और उनके परिवारों की सच्ची कहानियाँ · अंग्रेज़ी उपशीर्षक"], "tr": ["SmartAction 20 yaşında | Bu yolu birlikte yürümek", "33 dakikalık belgesel · İngilizce altyazı", "Bağış filmi: Birlikte Yürümek", "Parkinson hastalarının ve ailelerinin gerçek hikâyeleri · İngilizce altyazı"]};
+  (function () {
+    const want = {'zh-TW': 'zh', 'zh-CN': 'zh', nan: 'nan', hak: 'hak'}[selected] || 'en';
+    const t = SA_FUND_TEXT[selected] || SA_FUND_TEXT.en;
+    const ecpay = document.querySelector('.sa-ecpay-video');
+    const label = code => { const a = ecpay && ecpay.querySelector('[data-sa-ecpay-lang="' + code + '"]'); return a ? a.textContent : ({zh: '國語', nan: '台語', hak: '客語', en: 'English'})[code]; };
+    const othersLabel = () => { const s = ecpay && ecpay.querySelector('[data-sa-ecpay="others"]'); return s ? s.textContent : 'Other languages:'; };
+    document.querySelectorAll('.sa-fund-video').forEach(box => {
+      const key = box.dataset.saFund, ids = SA_FUND_VIDEOS[key];
+      if (!ids) return;
+      const part = p => box.querySelector('[data-sa-fund-part="' + p + '"]');
+      const id = ids[want] || ids.en || ids.zh;
+      if (part('main')) part('main').href = 'https://youtu.be/' + id;
+      if (t) {
+        const k = key === 'twenty' ? 0 : 2;
+        if (part('title')) part('title').textContent = t[k];
+        if (part('sub')) part('sub').textContent = t[k + 1];
+      }
+      const have = ['zh', 'nan', 'hak', 'en'].filter(c => ids[c]);
+      const o = part('others');
+      if (o && have.length > 1) {
+        o.textContent = '';
+        const head = document.createElement('span'); head.textContent = othersLabel() + ' '; o.append(head);
+        have.forEach((c, i) => {
+          if (i) o.append('・');
+          const a = document.createElement('a');
+          a.href = 'https://youtu.be/' + ids[c]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = label(c);
+          o.append(a);
+        });
+        o.hidden = false;
+      }
+    });
+  })();
+  /*SA_FUND_VIDEOS_END*/
   const selector = document.getElementById('sa-language-select');
   function finishSelector(names) {
     if (!selector) return;
