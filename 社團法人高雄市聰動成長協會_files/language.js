@@ -5,8 +5,9 @@
   // 有整份翻譯網頁（en/ fr/ ja/ es/ zh-CN/；12/17 起台語 nan/、客語 hak/）的語言
   const physical = ['zh-TW', 'zh-CN', 'en', 'fr', 'ja', 'es', 'nan', 'hak'];
   // 2026/12/17：韓語與東南亞語言，在原本的中文網頁上直接換字（language-more.js）；沒翻到的字先用英文
-  const extra = ['ko', 'vi', 'th', 'id', 'ms', 'fil', 'de', 'pt', 'it', 'ru', 'hi', 'tr'];
-  const extraNames = {ko:'한국어', vi:'Tiếng Việt', th:'ภาษาไทย', id:'Bahasa Indonesia', ms:'Bahasa Melayu', fil:'Filipino', de:'Deutsch', pt:'Português', it:'Italiano', ru:'Русский', hi:'हिन्दी', tr:'Türkçe'};
+  const extra = ['ko', 'vi', 'th', 'id', 'ms', 'fil', 'de', 'pt', 'it', 'ru', 'hi', 'tr', 'ar', 'bn', 'ur'];
+  const extraNames = {ko:'한국어', vi:'Tiếng Việt', th:'ภาษาไทย', id:'Bahasa Indonesia', ms:'Bahasa Melayu', fil:'Filipino', de:'Deutsch', pt:'Português', it:'Italiano', ru:'Русский', hi:'हिन्दी', tr:'Türkçe', ar:'العربية', bn:'বাংলা', ur:'اردو'};
+  // 2026/12/24 郭南宏「先加第一批「阿拉伯文、孟加拉文、烏爾都文」」→ 加阿拉伯、孟加拉、烏爾都語（language-more-<語言>.js；阿拉伯、烏爾都文由右往左）
   // 2026/12/23 郭南宏「官網外國語言數目還這麼少？請再增加5個以上」→ 加德、葡、義、俄、印地、土耳其語（language-more-<語言>.js，只在選了那個語言時才載入；沒翻到的字先用英文）
   // 2026/12/17 03:10 郭南宏：台灣地區可選國語、台語、客語 → YouTube 那排換成台語版／客語版播放清單；
   // 03:20「全站完整翻譯…先做臺語、客語」→ 台語 nan/、客語 hak/ 整份網頁（台語漢字、客語漢字，AI 初稿）
@@ -34,7 +35,7 @@
       const lang = matchLanguage(tag);
       if (lang) return lang;
     }
-    // 其他語言的瀏覽器（阿拉伯、荷蘭…）先給英文；中文瀏覽器維持繁體中文
+    // 其他語言的瀏覽器（荷蘭、波蘭…）先給英文；中文瀏覽器維持繁體中文
     return /^zh/i.test(String(tags[0] || '')) || !tags[0] ? 'zh-TW' : 'en';
   }
   function remember(choice) {
@@ -77,7 +78,7 @@
       const text = node.nodeValue.trim();
       if (!text || !/[㐀-鿿]/.test(text) || node.parentElement?.closest(skip)) continue;
       const localized = tr(text);
-      if (localized !== text) node.nodeValue = node.nodeValue.replace(text, () => localized);
+      if (localized !== text) { node.nodeValue = node.nodeValue.replace(text, () => localized); rtlMark(node.parentElement); }
     }
     document.querySelectorAll('[alt],[title],[placeholder],[aria-label]').forEach(el => {
       if (el.closest('[data-no-translate],[translate="no"]')) return;
@@ -91,6 +92,14 @@
   }
   if (!isVariant) root.lang = isLocal ? 'zh-TW' : selected;
   root.dataset.activeLocale = selected;
+  // 2026/12/24：阿拉伯文、烏爾都文由右往左寫 → 翻好的段落設 dir="auto"（文字自動靠右）；整體版面不翻轉，避免排版跑掉
+  const RTL = ['ar', 'ur'];
+  const isRtl = RTL.includes(selected);
+  function rtlMark(el) {
+    if (!isRtl || !el) return;
+    const block = el.closest('p,h1,h2,h3,h4,h5,h6,li,td,th,blockquote,figcaption,dt,dd') || el;
+    if (!block.hasAttribute('dir')) block.setAttribute('dir', 'auto');
+  }
   const note = document.querySelector('.sa-locale-note');
   if (note) {
     note.hidden = selected === 'zh-TW';
@@ -127,7 +136,10 @@
     it: ['Tutte le playlist di tai chi', 'Tutti i video di tai chi (maestro Ko Ming-hui)', 'video'],
     ru: ['Все плейлисты тайцзи', 'Все видео тайцзи (тренер Ко Мин-хуэй)', 'видео'],
     hi: ['ताई ची की सभी प्लेलिस्ट', 'ताई ची के सभी वीडियो (कोच Ko Ming-hui)', 'वीडियो'],
-    tr: ['Tüm tai chi oynatma listeleri', 'Tüm tai chi videoları (Antrenör Ko Ming-hui)', 'video']
+    tr: ['Tüm tai chi oynatma listeleri', 'Tüm tai chi videoları (Antrenör Ko Ming-hui)', 'video'],
+    ar: ['جميع قوائم تشغيل تاي تشي', 'جميع فيديوهات تاي تشي (المدرب Ko Ming-hui)', 'فيديو'],
+    bn: ['তাই চি-র সব প্লেলিস্ট', 'তাই চি-র সব ভিডিও (কোচ Ko Ming-hui)', 'টি ভিডিও'],
+    ur: ['تائی چی کی تمام پلے لسٹس', 'تائی چی کی تمام ویڈیوز (کوچ Ko Ming-hui)', 'ویڈیوز']
   };
   const LABELS = {
     'zh-TW': {label:'聰動 YouTube', yt:['聰動太極拳','聰動衛教','聰動說書','聰動電影賞析','會員活動','訂閱頻道'], badge:'英文'},
@@ -140,7 +152,7 @@
     es: {label:'SmartAction YouTube', yt:['Taichí','Charlas de salud','Charlas de libros','Cine','Socios','Suscribirse'], badge:'inglés'}
   };
   // 沒有該語言、也沒有英語版時，改用國語版，旁邊標「中文」
-  const ZH_BADGE = {en:'Chinese', fr:'chinois', ja:'中国語', es:'chino', ko:'중국어', vi:'tiếng Trung', th:'จีน', id:'Mandarin', ms:'Cina', fil:'Chinese', de:'Chinesisch', pt:'chinês', it:'cinese', ru:'кит.', hi:'चीनी', tr:'Çince'};
+  const ZH_BADGE = {en:'Chinese', fr:'chinois', ja:'中国語', es:'chino', ko:'중국어', vi:'tiếng Trung', th:'จีน', id:'Mandarin', ms:'Cina', fil:'Chinese', de:'Chinesisch', pt:'chinês', it:'cinese', ru:'кит.', hi:'चीनी', tr:'Çince', ar:'صيني', bn:'চীনা', ur:'چینی'};
   const FOLLOW = {
     'zh-TW': ['加入 LINE 小聰', '聰動 Facebook'], nan: ['加入 LINE 小聰', '聰動 Facebook'], hak: ['加入 LINE 小聰', '聰動 Facebook'],
     'zh-CN': ['加入 LINE 小聪', '聪动 Facebook'], en: ['Add us on LINE', 'Facebook'], fr: ['Nous ajouter sur LINE', 'Facebook'],
@@ -148,9 +160,10 @@
     vi: ['Kết bạn LINE', 'Facebook'], th: ['เพิ่มเพื่อน LINE', 'Facebook'], id: ['Tambah teman LINE', 'Facebook'],
     ms: ['Tambah rakan LINE', 'Facebook'], fil: ['I-add kami sa LINE', 'Facebook'],
     de: ['Bei LINE hinzufügen', 'Facebook'], pt: ['Adicione-nos no LINE', 'Facebook'], it: ['Aggiungici su LINE', 'Facebook'],
-    ru: ['Добавить в LINE', 'Facebook'], hi: ['LINE पर जोड़ें', 'Facebook'], tr: ['LINE’da ekleyin', 'Facebook']
+    ru: ['Добавить в LINE', 'Facebook'], hi: ['LINE पर जोड़ें', 'Facebook'], tr: ['LINE’da ekleyin', 'Facebook'],
+    ar: ['أضفنا على LINE', 'Facebook'], bn: ['LINE-এ যুক্ত করুন', 'Facebook'], ur: ['LINE پر شامل کریں', 'Facebook']
   };
-  const hl = {'zh-TW':'zh-TW',nan:'zh-TW',hak:'zh-TW','zh-CN':'zh-CN',en:'en',fr:'fr',ja:'ja',es:'es',ko:'ko',vi:'vi',th:'th',id:'id',ms:'ms',fil:'fil',de:'de',pt:'pt',it:'it',ru:'ru',hi:'hi',tr:'tr'}[selected] || 'en';
+  const hl = {'zh-TW':'zh-TW',nan:'zh-TW',hak:'zh-TW','zh-CN':'zh-CN',en:'en',fr:'fr',ja:'ja',es:'es',ko:'ko',vi:'vi',th:'th',id:'id',ms:'ms',fil:'fil',de:'de',pt:'pt',it:'it',ru:'ru',hi:'hi',tr:'tr',ar:'ar',bn:'bn',ur:'ur'}[selected] || 'en';
   const zh = selected === 'zh-TW' || selected === 'zh-CN' || isLocal;
   function seriesLinks(names) {
     // 有該語言的清單就用該語言；沒有：中文網頁用國語版，其他語言用英語版（標「英文」），再沒有就用國語版（標「中文」）
@@ -358,7 +371,10 @@
     it: ['Video: come donare online (ECPay)', 'Passo dopo passo sul telefono (in inglese)', 'Altre lingue:'],
     ru: ['Видео: как сделать пожертвование онлайн (ECPay)', 'Пошагово на телефоне (на английском)', 'Другие языки:'],
     hi: ['वीडियो: ऑनलाइन दान कैसे करें (ECPay)', 'फ़ोन पर चरण-दर-चरण (अंग्रेज़ी में)', 'अन्य भाषाएँ:'],
-    tr: ['Video: çevrimiçi bağış nasıl yapılır (ECPay)', 'Telefonda adım adım (İngilizce)', 'Diğer diller:']
+    tr: ['Video: çevrimiçi bağış nasıl yapılır (ECPay)', 'Telefonda adım adım (İngilizce)', 'Diğer diller:'],
+    ar: ['فيديو: كيف تتبرع عبر الإنترنت (ECPay)', 'خطوة بخطوة على الهاتف (بالإنجليزية)', 'لغات أخرى:'],
+    bn: ['ভিডিও: অনলাইনে কীভাবে অনুদান দেবেন (ECPay)', 'ফোনে ধাপে ধাপে (ইংরেজিতে)', 'অন্যান্য ভাষা:'],
+    ur: ['ویڈیو: آن لائن عطیہ کیسے دیں (ECPay)', 'فون پر قدم بہ قدم (انگریزی میں)', 'دیگر زبانیں:']
   };
   document.querySelectorAll('.sa-ecpay-video').forEach(box => {
     const id = ECPAY[selected] || ECPAY.en;
@@ -377,7 +393,7 @@
     twenty: {zh: 'VX5usOmx1f4'},
     walk: {zh: 'nVRcPuwUt9I'}
   };
-  const SA_FUND_TEXT = {"zh-TW": ["聰動二十年｜這條路，一起走", "33 分鐘紀錄影片・中英字幕", "募款影片《一起走的路》", "巴金森病友與家屬的真實故事・中英字幕"], "nan": ["聰動二十年｜這條路，一起走", "33 分鐘紀錄影片・中英字幕", "募款影片《一起走的路》", "巴金森病友與家屬的真實故事・中英字幕"], "hak": ["聰動二十年｜這條路，一起走", "33 分鐘紀錄影片・中英字幕", "募款影片《一起走的路》", "巴金森病友與家屬的真實故事・中英字幕"], "zh-CN": ["聪动二十年｜这条路，一起走", "33 分钟纪录影片・中英字幕", "募款影片《一起走的路》", "帕金森病友与家属的真实故事・中英字幕"], "en": ["SmartAction at 20 | Walking This Road Together", "33-min documentary · English subtitles", "Fundraising film: Walking Together", "Real stories of people with Parkinson's and their families · English subtitles"], "ja": ["スマートアクション20年｜この道を、ともに", "33分のドキュメンタリー・英語字幕", "募金ムービー『ともに歩む道』", "パーキンソン病の患者と家族の実話・英語字幕"], "ko": ["스마트액션 20년 | 이 길을 함께", "33분 다큐멘터리 · 영어 자막", "모금 영상 〈함께 걷는 길〉", "파킨슨병 환우와 가족의 실제 이야기 · 영어 자막"], "fr": ["SmartAction, 20 ans | Faire ce chemin ensemble", "Documentaire de 33 min · sous-titres anglais", "Film de collecte : Marcher ensemble", "Témoignages de malades de Parkinson et de leurs familles · sous-titres anglais"], "es": ["SmartAction, 20 años | Recorrer este camino juntos", "Documental de 33 min · subtítulos en inglés", "Video solidario: Caminar juntos", "Historias reales de personas con Parkinson y sus familias · subtítulos en inglés"], "vi": ["SmartAction 20 năm | Cùng nhau đi con đường này", "Phim tài liệu 33 phút · phụ đề tiếng Anh", "Phim gây quỹ: Cùng nhau bước đi", "Câu chuyện thật của người bệnh Parkinson và gia đình · phụ đề tiếng Anh"], "th": ["20 ปีสมาร์ทแอคชัน | เดินเส้นทางนี้ไปด้วยกัน", "สารคดี 33 นาที · คำบรรยายภาษาอังกฤษ", "วิดีโอระดมทุน: เดินไปด้วยกัน", "เรื่องจริงของผู้ป่วยพาร์กินสันและครอบครัว · คำบรรยายภาษาอังกฤษ"], "id": ["20 Tahun SmartAction | Menempuh jalan ini bersama", "Film dokumenter 33 menit · teks bahasa Inggris", "Video penggalangan dana: Berjalan Bersama", "Kisah nyata penderita Parkinson dan keluarganya · teks bahasa Inggris"], "ms": ["20 Tahun SmartAction | Menempuh jalan ini bersama", "Dokumentari 33 minit · sari kata bahasa Inggeris", "Video kutipan derma: Berjalan Bersama", "Kisah benar pesakit Parkinson dan keluarga · sari kata bahasa Inggeris"], "fil": ["20 Taon ng SmartAction | Sama-samang tahakin ang landas", "33-minutong dokumentaryo · English subtitles", "Fundraising video: Sama-samang Lumakad", "Totoong kuwento ng may Parkinson's at ng kanilang pamilya · English subtitles"], "de": ["20 Jahre SmartAction | Diesen Weg gemeinsam gehen", "Dokumentarfilm, 33 Min. · englische Untertitel", "Spendenfilm: Gemeinsam gehen", "Wahre Geschichten von Menschen mit Parkinson und ihren Familien · englische Untertitel"], "pt": ["20 anos de SmartAction | Percorrer este caminho juntos", "Documentário de 33 min · legendas em inglês", "Vídeo de arrecadação: Caminhar juntos", "Histórias reais de pessoas com Parkinson e suas famílias · legendas em inglês"], "it": ["20 anni di SmartAction | Percorrere questa strada insieme", "Documentario di 33 min · sottotitoli in inglese", "Video di raccolta fondi: Camminare insieme", "Storie vere di persone con il Parkinson e delle loro famiglie · sottotitoli in inglese"], "ru": ["SmartAction — 20 лет | Пройти этот путь вместе", "Документальный фильм, 33 мин · английские субтитры", "Фильм для сбора средств: «Идти вместе»", "Реальные истории людей с болезнью Паркинсона и их семей · английские субтитры"], "hi": ["स्मार्टऐक्शन के 20 वर्ष | यह राह, साथ मिलकर", "33 मिनट का वृत्तचित्र · अंग्रेज़ी उपशीर्षक", "धन-संग्रह फ़िल्म: साथ चलें", "पार्किंसन से पीड़ित लोगों और उनके परिवारों की सच्ची कहानियाँ · अंग्रेज़ी उपशीर्षक"], "tr": ["SmartAction 20 yaşında | Bu yolu birlikte yürümek", "33 dakikalık belgesel · İngilizce altyazı", "Bağış filmi: Birlikte Yürümek", "Parkinson hastalarının ve ailelerinin gerçek hikâyeleri · İngilizce altyazı"]};
+  const SA_FUND_TEXT = {"zh-TW": ["聰動二十年｜這條路，一起走", "33 分鐘紀錄影片・中英字幕", "募款影片《一起走的路》", "巴金森病友與家屬的真實故事・中英字幕"], "nan": ["聰動二十年｜這條路，一起走", "33 分鐘紀錄影片・中英字幕", "募款影片《一起走的路》", "巴金森病友與家屬的真實故事・中英字幕"], "hak": ["聰動二十年｜這條路，一起走", "33 分鐘紀錄影片・中英字幕", "募款影片《一起走的路》", "巴金森病友與家屬的真實故事・中英字幕"], "zh-CN": ["聪动二十年｜这条路，一起走", "33 分钟纪录影片・中英字幕", "募款影片《一起走的路》", "帕金森病友与家属的真实故事・中英字幕"], "en": ["SmartAction at 20 | Walking This Road Together", "33-min documentary · English subtitles", "Fundraising film: Walking Together", "Real stories of people with Parkinson's and their families · English subtitles"], "ja": ["スマートアクション20年｜この道を、ともに", "33分のドキュメンタリー・英語字幕", "募金ムービー『ともに歩む道』", "パーキンソン病の患者と家族の実話・英語字幕"], "ko": ["스마트액션 20년 | 이 길을 함께", "33분 다큐멘터리 · 영어 자막", "모금 영상 〈함께 걷는 길〉", "파킨슨병 환우와 가족의 실제 이야기 · 영어 자막"], "fr": ["SmartAction, 20 ans | Faire ce chemin ensemble", "Documentaire de 33 min · sous-titres anglais", "Film de collecte : Marcher ensemble", "Témoignages de malades de Parkinson et de leurs familles · sous-titres anglais"], "es": ["SmartAction, 20 años | Recorrer este camino juntos", "Documental de 33 min · subtítulos en inglés", "Video solidario: Caminar juntos", "Historias reales de personas con Parkinson y sus familias · subtítulos en inglés"], "vi": ["SmartAction 20 năm | Cùng nhau đi con đường này", "Phim tài liệu 33 phút · phụ đề tiếng Anh", "Phim gây quỹ: Cùng nhau bước đi", "Câu chuyện thật của người bệnh Parkinson và gia đình · phụ đề tiếng Anh"], "th": ["20 ปีสมาร์ทแอคชัน | เดินเส้นทางนี้ไปด้วยกัน", "สารคดี 33 นาที · คำบรรยายภาษาอังกฤษ", "วิดีโอระดมทุน: เดินไปด้วยกัน", "เรื่องจริงของผู้ป่วยพาร์กินสันและครอบครัว · คำบรรยายภาษาอังกฤษ"], "id": ["20 Tahun SmartAction | Menempuh jalan ini bersama", "Film dokumenter 33 menit · teks bahasa Inggris", "Video penggalangan dana: Berjalan Bersama", "Kisah nyata penderita Parkinson dan keluarganya · teks bahasa Inggris"], "ms": ["20 Tahun SmartAction | Menempuh jalan ini bersama", "Dokumentari 33 minit · sari kata bahasa Inggeris", "Video kutipan derma: Berjalan Bersama", "Kisah benar pesakit Parkinson dan keluarga · sari kata bahasa Inggeris"], "fil": ["20 Taon ng SmartAction | Sama-samang tahakin ang landas", "33-minutong dokumentaryo · English subtitles", "Fundraising video: Sama-samang Lumakad", "Totoong kuwento ng may Parkinson's at ng kanilang pamilya · English subtitles"], "de": ["20 Jahre SmartAction | Diesen Weg gemeinsam gehen", "Dokumentarfilm, 33 Min. · englische Untertitel", "Spendenfilm: Gemeinsam gehen", "Wahre Geschichten von Menschen mit Parkinson und ihren Familien · englische Untertitel"], "pt": ["20 anos de SmartAction | Percorrer este caminho juntos", "Documentário de 33 min · legendas em inglês", "Vídeo de arrecadação: Caminhar juntos", "Histórias reais de pessoas com Parkinson e suas famílias · legendas em inglês"], "it": ["20 anni di SmartAction | Percorrere questa strada insieme", "Documentario di 33 min · sottotitoli in inglese", "Video di raccolta fondi: Camminare insieme", "Storie vere di persone con il Parkinson e delle loro famiglie · sottotitoli in inglese"], "ru": ["SmartAction — 20 лет | Пройти этот путь вместе", "Документальный фильм, 33 мин · английские субтитры", "Фильм для сбора средств: «Идти вместе»", "Реальные истории людей с болезнью Паркинсона и их семей · английские субтитры"], "hi": ["स्मार्टऐक्शन के 20 वर्ष | यह राह, साथ मिलकर", "33 मिनट का वृत्तचित्र · अंग्रेज़ी उपशीर्षक", "धन-संग्रह फ़िल्म: साथ चलें", "पार्किंसन से पीड़ित लोगों और उनके परिवारों की सच्ची कहानियाँ · अंग्रेज़ी उपशीर्षक"], "tr": ["SmartAction 20 yaşında | Bu yolu birlikte yürümek", "33 dakikalık belgesel · İngilizce altyazı", "Bağış filmi: Birlikte Yürümek", "Parkinson hastalarının ve ailelerinin gerçek hikâyeleri · İngilizce altyazı"], "ar": ["سمارت أكشن في عامها العشرين: نمضي في هذا الطريق معًا", "فيلم وثائقي مدته 33 دقيقة · ترجمة إنجليزية", "فيلم جمع التبرعات: نسير معًا", "قصص حقيقية لمرضى باركنسون وعائلاتهم · ترجمة إنجليزية"], "bn": ["স্মার্টঅ্যাকশনের ২০ বছর | এই পথ, একসাথে", "৩৩ মিনিটের প্রামাণ্যচিত্র · ইংরেজি সাবটাইটেল", "তহবিল সংগ্রহের ভিডিও: একসাথে পথচলা", "পারকিনসন্স রোগী ও তাঁদের পরিবারের সত্যিকারের গল্প · ইংরেজি সাবটাইটেল"], "ur": ["اسمارٹ ایکشن کے 20 سال: یہ راستہ، مل کر", "33 منٹ کی دستاویزی فلم · انگریزی سب ٹائٹلز", "فنڈ ریزنگ فلم: مل کر چلنا", "پارکنسنز کے مریضوں اور ان کے اہلِ خانہ کی سچی کہانیاں · انگریزی سب ٹائٹلز"]};
   (function () {
     const want = {'zh-TW': 'zh', 'zh-CN': 'zh', nan: 'nan', hak: 'hak'}[selected] || 'en';
     const t = SA_FUND_TEXT[selected] || SA_FUND_TEXT.en;
@@ -519,7 +535,7 @@
   if (dataLang && !dicts()[dataLang]) waits.push(loadScript('language-data-' + dataLang + '.js?v=' + (DATA_V[dataLang] || '1')));
   // 只有選了韓語、東南亞語言才載入這份翻譯
   // 2026/12/23：德、葡、義、俄、印地、土耳其語各一個檔（language-more-<語言>.js），只載入選到的那一份；數字是版本
-  const MORE_FILES = /*SA_MORE_FILES*/{"de":"daceffead9","pt":"e6998062fd","it":"a873708a88","ru":"c8f52ee4db","hi":"6904183c1d","tr":"61cc92dd64"}/*SA_MORE_FILES_END*/;
+  const MORE_FILES = /*SA_MORE_FILES*/{"de":"daceffead9","pt":"e6998062fd","it":"a873708a88","ru":"c8f52ee4db","hi":"6904183c1d","tr":"61cc92dd64","ar":"68cf187b15","bn":"f4c1cafe17","ur":"5703489086"}/*SA_MORE_FILES_END*/;
   if (isExtra) waits.push(loadScript(MORE_FILES[selected] ? 'language-more-' + selected + '.js?v=' + MORE_FILES[selected] : 'language-more.js?v=20261217'));
   if (!waits.length) {
     start(LABELS[selected] || LABELS.en);
