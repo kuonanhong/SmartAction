@@ -60,7 +60,7 @@
   }
   // 2026/12/22 郭南宏「官網開得慢、語言選單要 10 種以上」：翻譯拆成每個語言一個檔（language-data-<語言>.js），
   // 只載入要用的那一份；繁體中文、台語、客語不用載入，韓語與東南亞語言載入英文那份當備用
-  const DATA_V = /*SA_DATA_V*/{"en":"9ac2801751","es":"eb75073736","fr":"10552fdb99","ja":"720fd34890","zh-CN":"eeef6e367a"}/*SA_DATA_V_END*/;
+  const DATA_V = /*SA_DATA_V*/{"en":"7c96f85d18","es":"eb75073736","fr":"10552fdb99","ja":"720fd34890","zh-CN":"eeef6e367a"}/*SA_DATA_V_END*/;
   const dicts = () => (window.SmartActionI18n && window.SmartActionI18n.translations) || config.translations || {};
   const dataLang = isExtra ? 'en' : (selected !== 'zh-TW' && !isLocal && physical.includes(selected) ? selected : '');
   let english = dicts().en || {};
@@ -141,6 +141,102 @@
     bn: ['তাই চি-র সব প্লেলিস্ট', 'তাই চি-র সব ভিডিও (কোচ Ko Ming-hui)', 'টি ভিডিও'],
     ur: ['تائی چی کی تمام پلے لسٹس', 'تائی چی کی تمام ویڈیوز (کوچ Ko Ming-hui)', 'ویڈیوز']
   };
+  // 2026/12/27 郭南宏「官網上排加一個「聰動精選」按鈕，按下去展開選單」：
+  // 收錄別人的巴金森好影片（只連結原影片，版權屬原作者，聰動未做任何修改）。[播放清單 ID, 類別, 部數]；第一筆是全部。
+  const PICKS = /*SA_YT_PICKS_BEGIN*/[["PLFN4LDS0Lmr8","all",80],["PLMsAmMOYbSZk","intro",15],["PLWwpCXiAjbAY","med",17],["PLV3VMoHLyc5c","mood",12],["PLORGn_poZ88c","move",17],["PLLQJt-rnJTto","food",4],["PLYErpGpXN-D0","care",11],["PLEZZZLVx3UFA","story",4]]/*SA_YT_PICKS_END*/;
+  const PICK_TEXT = /*SA_YT_PICK_TEXT*/{"zh-TW":{"btn":"聰動精選","head":"聰動精選｜巴金森好影片","note":"只收錄、連結原影片，版權屬原作者，聰動未做任何修改。","unit":"部","names":{"all":"全部好影片","intro":"認識巴金森","med":"用藥與手術","mood":"睡眠・便祕・心情","move":"運動復健","food":"飲食營養","care":"照顧者","story":"病友故事"}},"zh-CN":{"btn":"聪动精选","head":"聪动精选｜巴金森好影片","note":"只收录、链接原影片，版权属原作者，聪动未做任何修改。","unit":"部","names":{"all":"全部好影片","intro":"认识巴金森","med":"用药与手术","mood":"睡眠・便秘・心情","move":"运动复健","food":"饮食营养","care":"照顾者","story":"病友故事"}},"en":{"btn":"Parkinson’s picks","head":"SmartAction picks: good Parkinson’s videos","note":"Links to the original videos only. Copyright belongs to their creators; SmartAction has not changed them. Most are in Mandarin or Taiwanese.","unit":"videos","names":{"all":"All picks","intro":"About Parkinson’s","med":"Medicines & surgery","mood":"Sleep, constipation & mood","move":"Exercise & rehab","food":"Diet & nutrition","care":"For caregivers","story":"Patient stories"}},"fr":{"btn":"Sélection Parkinson","head":"Sélection SmartAction : bonnes vidéos sur Parkinson","note":"Liens vers les vidéos d’origine uniquement. Les droits appartiennent à leurs auteurs ; SmartAction ne les a pas modifiées. La plupart sont en mandarin ou en taïwanais.","unit":"vidéos","names":{"all":"Toute la sélection","intro":"Comprendre Parkinson","med":"Médicaments et chirurgie","mood":"Sommeil, constipation et humeur","move":"Exercice et rééducation","food":"Alimentation","care":"Pour les aidants","story":"Témoignages de patients"}},"ja":{"btn":"おすすめ動画","head":"聰動セレクト｜パーキンソン病のおすすめ動画","note":"元の動画へのリンクのみです。著作権は各制作者にあり、聰動は一切改変していません。多くは中国語（台湾華語・台湾語）です。","unit":"本","names":{"all":"すべて","intro":"パーキンソン病を知る","med":"薬と手術","mood":"睡眠・便秘・気分","move":"運動とリハビリ","food":"食事と栄養","care":"介護する家族へ","story":"患者さんの体験談"}},"es":{"btn":"Selección Parkinson","head":"Selección SmartAction: buenos vídeos sobre Parkinson","note":"Solo enlazamos los vídeos originales. Los derechos pertenecen a sus autores; SmartAction no los ha modificado. La mayoría están en mandarín o taiwanés.","unit":"vídeos","names":{"all":"Toda la selección","intro":"Conocer el Parkinson","med":"Medicamentos y cirugía","mood":"Sueño, estreñimiento y ánimo","move":"Ejercicio y rehabilitación","food":"Alimentación","care":"Para cuidadores","story":"Historias de pacientes"}},"ko":{"btn":"추천 영상","head":"스마트액션 추천｜파킨슨병 좋은 영상","note":"원본 영상 링크만 모았습니다. 저작권은 원작자에게 있으며 스마트액션은 수정하지 않았습니다. 대부분 중국어(대만 화어·대만어) 영상입니다.","unit":"개","names":{"all":"전체 추천","intro":"파킨슨병 알기","med":"약물과 수술","mood":"수면·변비·기분","move":"운동과 재활","food":"식사와 영양","care":"보호자를 위해","story":"환자 이야기"}},"vi":{"btn":"Video chọn lọc","head":"SmartAction chọn lọc: video hay về Parkinson","note":"Chỉ liên kết đến video gốc. Bản quyền thuộc về tác giả; SmartAction không chỉnh sửa. Phần lớn bằng tiếng Hoa hoặc tiếng Đài.","unit":"video","names":{"all":"Tất cả","intro":"Hiểu về Parkinson","med":"Thuốc và phẫu thuật","mood":"Giấc ngủ, táo bón, tâm trạng","move":"Vận động và phục hồi","food":"Ăn uống, dinh dưỡng","care":"Cho người chăm sóc","story":"Câu chuyện người bệnh"}},"th":{"btn":"วิดีโอคัดสรร","head":"SmartAction คัดสรร: วิดีโอดีเรื่องพาร์กินสัน","note":"ลิงก์ไปยังวิดีโอต้นฉบับเท่านั้น ลิขสิทธิ์เป็นของผู้สร้าง SmartAction ไม่ได้ดัดแปลงใด ๆ ส่วนใหญ่เป็นภาษาจีนกลางหรือภาษาไต้หวัน","unit":"วิดีโอ","names":{"all":"ทั้งหมด","intro":"รู้จักพาร์กินสัน","med":"ยาและการผ่าตัด","mood":"การนอน ท้องผูก อารมณ์","move":"ออกกำลังกายและฟื้นฟู","food":"อาหารและโภชนาการ","care":"สำหรับผู้ดูแล","story":"เรื่องเล่าผู้ป่วย"}},"id":{"btn":"Video pilihan","head":"Pilihan SmartAction: video Parkinson yang bagus","note":"Hanya tautan ke video asli. Hak cipta milik pembuatnya; SmartAction tidak mengubahnya. Sebagian besar berbahasa Mandarin atau Taiwan.","unit":"video","names":{"all":"Semua pilihan","intro":"Mengenal Parkinson","med":"Obat dan operasi","mood":"Tidur, sembelit, suasana hati","move":"Olahraga dan rehabilitasi","food":"Makanan dan gizi","care":"Untuk pendamping","story":"Kisah pasien"}},"ms":{"btn":"Video pilihan","head":"Pilihan SmartAction: video Parkinson yang baik","note":"Hanya pautan ke video asal. Hak cipta milik pencipta; SmartAction tidak mengubahnya. Kebanyakannya dalam bahasa Mandarin atau Taiwan.","unit":"video","names":{"all":"Semua pilihan","intro":"Mengenali Parkinson","med":"Ubat dan pembedahan","mood":"Tidur, sembelit, emosi","move":"Senaman dan pemulihan","food":"Makanan dan pemakanan","care":"Untuk penjaga","story":"Kisah pesakit"}},"fil":{"btn":"Piling video","head":"Pinili ng SmartAction: magagandang video tungkol sa Parkinson’s","note":"Mga link lang sa orihinal na video. Ang copyright ay sa mga gumawa; walang binago ang SmartAction. Karamihan ay nasa Mandarin o Taiwanese.","unit":"video","names":{"all":"Lahat ng pinili","intro":"Pag-unawa sa Parkinson’s","med":"Gamot at operasyon","mood":"Tulog, tibi at damdamin","move":"Ehersisyo at rehab","food":"Pagkain at nutrisyon","care":"Para sa tagapag-alaga","story":"Kuwento ng pasyente"}},"de":{"btn":"Parkinson-Auswahl","head":"SmartAction-Auswahl: gute Videos zu Parkinson","note":"Nur Links zu den Originalvideos. Die Rechte liegen bei den Urhebern; SmartAction hat nichts verändert. Die meisten sind auf Mandarin oder Taiwanisch.","unit":"Videos","names":{"all":"Ganze Auswahl","intro":"Parkinson verstehen","med":"Medikamente und Operationen","mood":"Schlaf, Verstopfung, Stimmung","move":"Bewegung und Reha","food":"Ernährung","care":"Für Angehörige","story":"Erfahrungen von Betroffenen"}},"pt":{"btn":"Seleção Parkinson","head":"Seleção SmartAction: bons vídeos sobre Parkinson","note":"Apenas links para os vídeos originais. Os direitos pertencem aos autores; a SmartAction não os alterou. A maioria está em mandarim ou taiwanês.","unit":"vídeos","names":{"all":"Toda a seleção","intro":"Entender o Parkinson","med":"Medicamentos e cirurgia","mood":"Sono, prisão de ventre e humor","move":"Exercício e reabilitação","food":"Alimentação","care":"Para cuidadores","story":"Histórias de pacientes"}},"it":{"btn":"Selezione Parkinson","head":"Selezione SmartAction: buoni video sul Parkinson","note":"Solo link ai video originali. I diritti appartengono agli autori; SmartAction non li ha modificati. La maggior parte è in mandarino o taiwanese.","unit":"video","names":{"all":"Tutta la selezione","intro":"Capire il Parkinson","med":"Farmaci e chirurgia","mood":"Sonno, stitichezza e umore","move":"Esercizio e riabilitazione","food":"Alimentazione","care":"Per chi assiste","story":"Storie di pazienti"}},"ru":{"btn":"Подборка о Паркинсоне","head":"Подборка SmartAction: хорошие видео о болезни Паркинсона","note":"Только ссылки на оригинальные видео. Права принадлежат авторам; SmartAction ничего не изменяла. Большинство видео на китайском (мандаринском или тайваньском).","unit":"видео","names":{"all":"Вся подборка","intro":"О болезни Паркинсона","med":"Лекарства и операции","mood":"Сон, запоры, настроение","move":"Движение и реабилитация","food":"Питание","care":"Для ухаживающих","story":"Истории пациентов"}},"hi":{"btn":"चुनिंदा वीडियो","head":"स्मार्टएक्शन चयन: पार्किंसंस पर अच्छे वीडियो","note":"केवल मूल वीडियो के लिंक। कॉपीराइट उनके निर्माताओं का है; स्मार्टएक्शन ने कोई बदलाव नहीं किया है। अधिकतर वीडियो मंदारिन या ताइवानी में हैं।","unit":"वीडियो","names":{"all":"सभी चयन","intro":"पार्किंसंस को समझें","med":"दवाएँ और सर्जरी","mood":"नींद, कब्ज़ और मनोदशा","move":"व्यायाम और पुनर्वास","food":"आहार और पोषण","care":"देखभाल करने वालों के लिए","story":"मरीज़ों की कहानियाँ"}},"tr":{"btn":"Parkinson seçkisi","head":"SmartAction seçkisi: Parkinson hakkında iyi videolar","note":"Yalnızca orijinal videolara bağlantı verilir. Telif hakları sahiplerine aittir; SmartAction hiçbir değişiklik yapmamıştır. Çoğu Mandarin veya Tayvanca.","unit":"video","names":{"all":"Tüm seçki","intro":"Parkinson’u tanıyın","med":"İlaçlar ve ameliyat","mood":"Uyku, kabızlık ve ruh hali","move":"Egzersiz ve rehabilitasyon","food":"Beslenme","care":"Bakım verenler için","story":"Hasta hikâyeleri"}},"ar":{"btn":"مختارات باركنسون","head":"مختارات سمارت أكشن: فيديوهات مفيدة عن باركنسون","note":"روابط إلى الفيديوهات الأصلية فقط. حقوق النشر لأصحابها، ولم تُجرِ سمارت أكشن أي تعديل. معظمها باللغة الصينية (الماندرين أو التايوانية).","unit":"فيديو","names":{"all":"كل المختارات","intro":"التعرّف على باركنسون","med":"الأدوية والجراحة","mood":"النوم والإمساك والمزاج","move":"الرياضة وإعادة التأهيل","food":"الغذاء والتغذية","care":"لمقدّمي الرعاية","story":"قصص المرضى"}},"bn":{"btn":"বাছাই করা ভিডিও","head":"স্মার্টঅ্যাকশনের বাছাই: পারকিনসন্স নিয়ে ভালো ভিডিও","note":"শুধু মূল ভিডিওর লিংক। কপিরাইট নির্মাতাদের; স্মার্টঅ্যাকশন কিছুই বদলায়নি। বেশিরভাগ ভিডিও ম্যান্ডারিন বা তাইওয়ানিজ ভাষায়।","unit":"টি ভিডিও","names":{"all":"সব বাছাই","intro":"পারকিনসন্স সম্পর্কে জানুন","med":"ওষুধ ও অস্ত্রোপচার","mood":"ঘুম, কোষ্ঠকাঠিন্য ও মন","move":"ব্যায়াম ও পুনর্বাসন","food":"খাদ্য ও পুষ্টি","care":"পরিচর্যাকারীদের জন্য","story":"রোগীদের গল্প"}},"ur":{"btn":"منتخب ویڈیوز","head":"اسمارٹ ایکشن کا انتخاب: پارکنسنز پر اچھی ویڈیوز","note":"صرف اصل ویڈیوز کے لنکس۔ کاپی رائٹ ان کے تخلیق کاروں کا ہے؛ اسمارٹ ایکشن نے کوئی تبدیلی نہیں کی۔ زیادہ تر ویڈیوز منڈارن یا تائیوانی زبان میں ہیں۔","unit":"ویڈیوز","names":{"all":"تمام انتخاب","intro":"پارکنسنز کو سمجھیں","med":"ادویات اور سرجری","mood":"نیند، قبض اور مزاج","move":"ورزش اور بحالی","food":"غذا اور غذائیت","care":"نگہداشت کرنے والوں کے لیے","story":"مریضوں کی کہانیاں"}}}/*SA_YT_PICK_TEXT_END*/;
+  const PM = {a: null, panel: null, bound: false};
+  const pickText = () => PICK_TEXT[selected] || (zhPick() ? PICK_TEXT['zh-TW'] : PICK_TEXT.en);
+  function zhPick() { return selected === 'zh-TW' || selected === 'zh-CN' || selected === 'nan' || selected === 'hak'; }
+  function picksPlace() {
+    const a = PM.a, panel = PM.panel;
+    if (!a || !panel || panel.hidden) return;
+    const r = a.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    if (!a.isConnected || r.bottom < 0 || r.top > vh || r.right < 0 || r.left > vw) return picksClose();
+    const w = Math.min(420, vw - 16);
+    panel.style.width = w + 'px';
+    panel.style.left = Math.max(8, Math.min(r.left, vw - w - 8)) + 'px';
+    panel.style.top = (r.bottom + 6) + 'px';
+    panel.style.maxHeight = Math.max(140, vh - r.bottom - 16) + 'px';
+  }
+  function picksClose() { if (PM.panel && !PM.panel.hidden) { PM.panel.hidden = true; if (PM.a) PM.a.setAttribute('aria-expanded', 'false'); } }
+  function picksOpen() { if (PM.panel) { if (typeof taichiClose === 'function') taichiClose(); PM.panel.hidden = false; PM.a.setAttribute('aria-expanded', 'true'); picksPlace(); } }
+  function picksMenu(a) {
+    const old = document.getElementById('sa-yt-picks-panel');
+    if (old) old.remove();
+    const t = pickText();
+    const panel = document.createElement('div');
+    panel.id = 'sa-yt-picks-panel';
+    panel.className = 'sa-yt-panel sa-yt-picks notranslate';
+    panel.hidden = true;
+    panel.dataset.noTranslate = '';
+    panel.setAttribute('translate', 'no');
+    panel.setAttribute('role', 'group');
+    panel.setAttribute('aria-label', t.head);
+    panel.lang = selected;
+    if (typeof isRtl !== 'undefined' && isRtl) panel.dir = 'rtl';
+    const head = document.createElement('p');
+    head.className = 'sa-yt-panel-head';
+    head.textContent = t.head;
+    const note = document.createElement('p');
+    note.className = 'sa-yt-panel-note';
+    note.textContent = t.note;
+    panel.append(head, note);
+    PICKS.forEach((row, i) => {
+      const link = document.createElement('a');
+      const url = new URL(list(row[0]));
+      url.searchParams.set('hl', hl);
+      link.href = url.href;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.className = 'sa-yt-item' + (i === 0 ? ' sa-yt-item-all' : '');
+      link.dataset.saYt = 'picks-' + row[1];
+      const name = document.createElement('span');
+      name.textContent = (t.names && t.names[row[1]]) || PICK_TEXT['zh-TW'].names[row[1]] || row[1];
+      link.append(name);
+      if (row[2]) {
+        const count = document.createElement('small');
+        count.textContent = row[2] + ' ' + t.unit;
+        link.append(count);
+      }
+      link.addEventListener('click', () => picksClose());
+      panel.append(link);
+    });
+    document.body.append(panel);
+    PM.a = a;
+    PM.panel = panel;
+    a.classList.add('sa-yt-has-menu');
+    a.setAttribute('role', 'button');
+    a.setAttribute('aria-haspopup', 'true');
+    a.setAttribute('aria-expanded', 'false');
+    a.setAttribute('aria-controls', panel.id);
+    a.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
+      event.preventDefault();
+      if (panel.hidden) picksOpen(); else picksClose();
+    });
+    a.addEventListener('keydown', event => {
+      if (event.key === ' ' || event.key === 'ArrowDown') {
+        event.preventDefault();
+        picksOpen();
+        const first = panel.querySelector('a');
+        if (first) first.focus();
+      }
+    });
+    if (PM.bound) return;
+    PM.bound = true;
+    document.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !PM.panel || PM.panel.hidden) return;
+      const inside = PM.panel.contains(document.activeElement);
+      picksClose();
+      if (inside && PM.a) PM.a.focus();
+    });
+    document.addEventListener('click', event => {
+      if (PM.panel && !PM.panel.hidden && !PM.panel.contains(event.target) && !(PM.a && PM.a.contains(event.target))) picksClose();
+    });
+    window.addEventListener('resize', picksPlace);
+    window.addEventListener('scroll', picksPlace, {passive: true, capture: true});
+  }
   const LABELS = {
     'zh-TW': {label:'聰動 YouTube', yt:['聰動太極拳','聰動衛教','聰動說書','聰動電影賞析','會員活動','訂閱頻道'], badge:'英文'},
     nan: {label:'聰動 YouTube（台語）', yt:['聰動太極拳','聰動衛教 台語','聰動說書 台語','聰動電影賞析 台語','會員活動','訂閱頻道'], badge:'英文'},
@@ -183,6 +279,8 @@
       ['book', list(book[0]), names.yt[2], book[1]],
       ['film', list(film[0]), names.yt[3], film[1]]
     ];
+    // 2026/12/27：聰動精選（別人的巴金森好影片，只連結原影片）；不是中文網頁時旁邊標「中文」
+    if (PICKS.length) items.push(['picks', list(PICKS[0][0]), pickText().btn, zhPick() ? '' : (ZH_BADGE[selected] || 'Chinese')]);
     if (zh) items.push(['members', list(P.members), names.yt[4], '']);
     items.push(['subscribe', 'https://www.youtube.com/channel/' + CHANNEL + '?sub_confirmation=1', names.yt[5], '']);
     // 2026/12/17 04:03 郭南宏：除了訂閱 YouTube，也加「加入 LINE 官方帳號（小聰）」「看聰動 Facebook」
@@ -204,7 +302,7 @@
     panel.style.maxHeight = Math.max(140, vh - r.bottom - 16) + 'px';
   }
   function taichiClose() { if (TM.panel && !TM.panel.hidden) { TM.panel.hidden = true; if (TM.a) TM.a.setAttribute('aria-expanded', 'false'); } }
-  function taichiOpen() { if (TM.panel) { TM.panel.hidden = false; TM.a.setAttribute('aria-expanded', 'true'); taichiPlace(); } }
+  function taichiOpen() { if (TM.panel) { picksClose(); TM.panel.hidden = false; TM.a.setAttribute('aria-expanded', 'true'); taichiPlace(); } }
   function taichiMenu(a) {
     const old = document.getElementById('sa-yt-taichi-panel');
     if (old) old.remove();
@@ -294,7 +392,7 @@
     nav.append(head);
     for (const [id, href, text, badge] of seriesLinks(names)) {
       const a = document.createElement('a');
-      a.className = 'sa-yt-link' + (id === 'subscribe' ? ' sa-yt-sub' : id === 'taichi' ? ' sa-yt-main' : id === 'line' ? ' sa-yt-line' : id === 'facebook' ? ' sa-yt-fb' : '');
+      a.className = 'sa-yt-link' + (id === 'subscribe' ? ' sa-yt-sub' : id === 'taichi' ? ' sa-yt-main' : id === 'picks' ? ' sa-yt-pick' : id === 'line' ? ' sa-yt-line' : id === 'facebook' ? ' sa-yt-fb' : '');
       const url = new URL(href);
       if (url.hostname.endsWith('youtube.com')) url.searchParams.set('hl', hl);
       a.href = url.href;
@@ -309,6 +407,7 @@
       }
       nav.append(a);
       if (id === 'taichi' && TAICHI.length > 1) taichiMenu(a);
+      if (id === 'picks' && PICKS.length > 1) picksMenu(a);
     }
     const links = bar.querySelector('.sa-language-links');
     bar.insertBefore(nav, links || null);
@@ -334,6 +433,10 @@
       '.sa-language-bar .sa-yt-fb:hover{background:#0f5fc7;color:#fff}',
       '.sa-yt-link small{font-size:11px;font-weight:600;padding:0 5px;border-radius:8px;background:#eef2f4;color:#516772}',
       '.sa-language-bar .sa-yt-has-menu::after{content:"\\25BE";font-size:12px;line-height:1;margin-left:1px}',
+      '.sa-language-bar .sa-yt-pick{background:#fff6e5;border-color:#e2a23b;color:#6d4300}',
+      '.sa-language-bar .sa-yt-pick:hover{background:#ffe9bf;border-color:#b97a12;color:#4d2f00}',
+      '.sa-yt-panel .sa-yt-panel-note{margin:0 6px 8px;padding:6px 8px;font-size:12.5px;line-height:1.5;color:#6d4300;background:#fff6e5;border-radius:8px}',
+      '.sa-yt-panel[dir=rtl]{text-align:right}',
       '.sa-yt-panel{position:fixed;z-index:1900;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;padding:8px;border:1px solid #c9d9e1;border-radius:12px;background:#fff;box-shadow:0 10px 28px rgba(16,42,51,.22);font:15px/1.4 system-ui,sans-serif;color:#203944;text-align:left}',
       '.sa-yt-panel[hidden]{display:none}',
       '.sa-yt-panel .sa-yt-panel-head{margin:2px 6px 6px;padding:0;font-size:13px;font-weight:700;color:#516772}',
