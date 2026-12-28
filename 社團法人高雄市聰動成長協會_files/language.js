@@ -666,7 +666,7 @@
   if (dataLang && !dicts()[dataLang]) waits.push(loadScript('language-data-' + dataLang + '.js?v=' + (DATA_V[dataLang] || '1')));
   // 只有選了韓語、東南亞語言才載入這份翻譯
   // 2026/12/23：德、葡、義、俄、印地、土耳其語各一個檔（language-more-<語言>.js），只載入選到的那一份；數字是版本
-  const MORE_FILES = /*SA_MORE_FILES*/{"de":"1724db88f4","pt":"0a8b750475","it":"ff8abaac86","ru":"9b96ea7990","hi":"b81b9776bd","tr":"71714f72d3","ar":"ebe888e0e4","bn":"849623cfaf","ur":"8f7210b70a","fa":"1373f4f3ea","sw":"4e325c1be6","pl":"a27eb6d813","uk":"43be893ae4","nl":"d6126e28df","ta":"d835c68c98","te":"6555a76ebd","mr":"ded7e50caa","gu":"34a0ad31c4","pa":"d8db26c523","my":"360907be76","ha":"0de239399f"}/*SA_MORE_FILES_END*/;
+  const MORE_FILES = /*SA_MORE_FILES*/{"de":"1724db88f4","pt":"0a8b750475","it":"ff8abaac86","ru":"9b96ea7990","hi":"b81b9776bd","tr":"71714f72d3","ar":"ebe888e0e4","bn":"849623cfaf","ur":"8f7210b70a","fa":"5f825e0f94","sw":"ededcfbcdc","pl":"5b4ade6ed6","uk":"08f637310a","nl":"e8b48e4fb9","ta":"5492b9ffba","te":"56ae49e2db","mr":"eaa0119586","gu":"9c9d5e2fb4","pa":"f008b25599","my":"4e16a18ec6","ha":"ddcdf27521"}/*SA_MORE_FILES_END*/;
   if (isExtra) waits.push(loadScript(MORE_FILES[selected] ? 'language-more-' + selected + '.js?v=' + MORE_FILES[selected] : 'language-more.js?v=d01a14034d'));
   if (!waits.length) {
     start(LABELS[selected] || LABELS.en);
