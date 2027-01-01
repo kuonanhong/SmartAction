@@ -1,5 +1,5 @@
 /* v4: cache the small shell first; optional scenes/audio/models load on demand. */
-const VERSION='smartaction-taichi-v41-20261011';
+const VERSION='smartaction-taichi-v42-guandao-1';
 const SCENES='smartaction-scenes-v41';
 const ROOT=new URL('./',self.location.href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
@@ -37,7 +37,9 @@ self.addEventListener('fetch',event=>{
     const cache=await caches.open(VERSION),sceneCache=await caches.open(SCENES);
     const isAsset=url.pathname.includes('/vendor/')||url.pathname.includes('/assets/');
     const shellAsset=/\/(?:styles\.css|js\/(?:game|bootstrap)\.js)$/.test(url.pathname);
-    const cacheKey=shellAsset?new URL(url.pathname,url.origin).href:event.request;
+    // A course or a numbered movement always opens the same application shell.
+    const home = url.pathname === ROOT.pathname || url.pathname === ROOT.pathname+'index.html';
+    const cacheKey=home ? new URL('index.html',ROOT).href : shellAsset ? new URL(url.pathname,url.origin).href : event.request;
     if(isAsset){const hit=await cache.match(event.request)||await sceneCache.match(event.request);if(hit)return hit;}
     try{
       const response=await fetch(event.request);

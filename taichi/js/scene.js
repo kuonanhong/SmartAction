@@ -1,4 +1,5 @@
 import * as THREE from '../vendor/three.module.js';
+import { Guandao, drawGuandao } from './guandao.js';
 import {createWalkState,stepWalk,walkPose,virtualCoordinates,nearestResident} from './scene-walk-state.js';
 
 /* Three.js r169, MIT. Geometric teaching avatars; not motion-capture or a
@@ -105,6 +106,20 @@ class Practitioner {
     const tip=new THREE.Mesh(new THREE.ConeGeometry(.025,.11,3),bladeMat);tip.position.set(0,.81,0);tip.scale.z=.3;this.sword.add(tip);
     this.pose = clonePose(); this.apply(this.pose);
   }
+  setEquipment(equipment) {
+    this.sword.visible = equipment === 'sword';
+    const active = equipment === 'guandao';
+    if (active && !this.guandao) {
+      this.guandao = new Guandao(this.skin);
+      this.upper.add(this.guandao);
+    }
+    if (this.guandao) {
+      this.guandao.visible = active;
+      // The pole supplies its closed grips in place of the open fingers.
+      this.handGroups.left.visible = this.handGroups.right.visible = !active;
+      this.apply(this.pose);
+    }
+  }
   apply(pose, breath = 0) {
     const p = clonePose(pose); this.pose = p;
     const lift = p.stretch - p.crouch, bodyOffset = new THREE.Vector3(0, -p.crouch, 0);
@@ -115,6 +130,9 @@ class Practitioner {
     for (const side of ['left','right']) {
       const sign = side === 'left' ? -1 : 1, arm = this.arms[side];
       const hand = vec(p.hands[side]); hand.x = clamp(hand.x, -1.15, 1.15); hand.y = clamp(hand.y, .35, 2.25) - lift; hand.z = clamp(hand.z, -.7, 1.0);
+      // At rest the default arms hang beside the hips. With the two-handed
+      // prop, clear the jacket without modifying the scoring coordinates.
+      if (this.guandao?.visible) hand.z = Math.max(hand.z,.25);
       hand.sub(arm.shoulder).clampLength(.03,.674).add(arm.shoulder);
       const elbow = elbowPoint(arm.shoulder, hand, .34, .335, new THREE.Vector3(sign*.3, -.75, -.6));
       placeSegment(arm.upper, arm.shoulder, elbow); placeSegment(arm.lower, elbow, hand); arm.joint.position.copy(elbow);
@@ -126,6 +144,7 @@ class Practitioner {
       placeSegment(leg.thigh, hip, knee); placeSegment(leg.shin, knee, foot); leg.joint.position.copy(knee);
       this.footGroups[side].position.copy(foot); this.footGroups[side].rotation.y = sign*.12 + p.waist*.12;
     }
+    if (this.guandao?.visible) this.guandao.place(this.handGroups.left.position, this.handGroups.right.position);
   }
 }
 
@@ -346,6 +365,25 @@ export class TrainingScene {
       // Increase horizontal FOV by exactly 5%, preserving perspective (not a lens distortion).
       const horizontal=2*Math.atan(Math.tan(this.camera.fov*Math.PI/360)*this.camera.aspect);
       this.camera.fov=2*Math.atan(Math.tan(horizontal*1.05/2)/this.camera.aspect)*180/Math.PI;
+    } else if (this.guandaoActive) {
+      // Keep the two long silhouettes apart without disturbing the player's
+      // orbit preference, target coordinates, or any other course's framing.
+      const {azimuth,elevation,radius}=this.orbit;
+      const fit=(fov,halfWidth)=>Math.min(120,Math.max(fov,2*Math.atan(halfWidth/this.camera.aspect)*180/Math.PI));
+      if (this.cameraMode==='first') {
+        this.camera.position.set(p.x,p.y+1.86+this.playerPose.stretch-this.playerPose.crouch,p.z-.1);
+        this.camera.lookAt(this.teacher.root.position.x,1.28,this.teacher.root.position.z);
+        this.camera.fov=fit(67,.51);
+      } else if (this.cameraMode==='second') {
+        this.camera.position.set(p.x+2.38,p.y+2.45-this.playerPose.crouch*.4,p.z+2.6);
+        this.camera.lookAt(0,1.35,-.65);
+        this.camera.fov=fit(56,.48);
+      } else {
+        const a=azimuth-1;
+        this.camera.position.set(Math.sin(a)*radius,1.3+Math.sin(elevation)*radius,Math.cos(a)*radius+.3);
+        this.camera.lookAt(0,1.1,-.6);
+        this.camera.fov=fit(29,.31);
+      }
     } else if(this.cameraMode==='first'){this.camera.position.set(p.x,p.y+1.86+this.playerPose.stretch-this.playerPose.crouch,p.z-.10);this.camera.lookAt(this.teacher.root.position.x,1.53,this.teacher.root.position.z);this.camera.fov=67;}
     else if(this.cameraMode==='second'){this.camera.position.set(p.x+.62,p.y+2.12-this.playerPose.crouch*.4,p.z+1.22);this.camera.lookAt(this.teacher.root.position.x,1.35,this.teacher.root.position.z);this.camera.fov=55;}
     else {const paired=this.mode!=='follow',a=this.orbit.azimuth+(paired?.55:0),r=paired?this.orbit.radius*.72:this.orbit.radius,e=this.orbit.elevation;this.camera.position.set(Math.sin(a)*r,1.3+Math.sin(e)*r,Math.cos(a)*r+.3);this.camera.lookAt(0,1.1,paired?.1:-.6);this.camera.fov=paired?48:43;}
@@ -356,12 +394,12 @@ export class TrainingScene {
     if(enabled){
       this.walkSaved={playerPose:clonePose(this.playerPose),teacherPose:clonePose(this.teacherPose),targetPose:clonePose(this.targetPose),targetsVisible:this.targetsVisible,cameraMode:this.cameraMode,mode:this.mode,position:this.player?.root.position.clone(),rotation:this.player?.root.rotation.y,scaleX:this.player?.root.scale.x};
       const p=this.player?.root.position;this.walk=createWalkState({x:p?.x||0,z:p?.z??1});this.walk.active=true;
-      if(!this.fallback){this.targets.visible=false;this.playerPad.visible=false;this.playerRing.visible=false;this.player.sword.visible=false;this.player.root.scale.x=this.player.height;this.classmates.forEach((c,i)=>c.root.visible=i<2&&this.classmatesEnabled);this.residents.forEach(n=>n.person.root.visible=true);}
+      if(!this.fallback){this.targets.visible=false;this.playerPad.visible=false;this.playerRing.visible=false;this._syncEquipment();this.player.root.scale.x=this.player.height;this.residents.forEach(n=>n.person.root.visible=true);}
       this._applyWalk();
     } else {
       this.walk.active=false;const saved=this.walkSaved;
       if(saved){this.playerPose=clonePose(saved.playerPose);this.teacherPose=clonePose(saved.teacherPose);this.mode=saved.mode;
-        if(!this.fallback){this.player.root.position.copy(saved.position);this.player.root.rotation.y=saved.rotation;this.player.root.scale.x=saved.scaleX;this.player.apply(this.playerPose);this.teacher.apply(this.teacherPose);this.playerPad.visible=true;this.playerRing.visible=true;this.classmates.forEach(c=>c.root.visible=this.classmatesEnabled);this.residents.forEach(n=>n.person.root.visible=false);this.player.sword.visible=this.equipment==='sword';this.targets.position.copy(saved.position);}
+        if(!this.fallback){this.player.root.position.copy(saved.position);this.player.root.rotation.y=saved.rotation;this.player.root.scale.x=saved.scaleX;this.player.apply(this.playerPose);this.teacher.apply(this.teacherPose);this.playerPad.visible=true;this.playerRing.visible=true;this.residents.forEach(n=>n.person.root.visible=false);this._syncEquipment();this.targets.position.copy(saved.position);}
         this.setTargetPose(saved.targetsVisible?saved.targetPose:null);this.setCamera(saved.cameraMode);
       }
     }
@@ -374,11 +412,30 @@ export class TrainingScene {
   setPlayerPose(pose) {this.playerPose=clonePose(pose);if(this.walk.active)return;if(!this.fallback){this.player.apply(this.playerPose);if(this.cameraMode!=='third')this._positionCamera();}}
   setTeacherPose(pose) {this.teacherPose=clonePose(pose);if(!this.fallback)this.teacher.apply(this.teacherPose);}
   setTargetPose(pose) {this.targetsVisible = pose != null;if(this.fallback)return;if(this.walk.active){this.targets.visible=false;return;}this.targets.visible=this.targetsVisible;if(pose==null)return;this.targetPose=clonePose(pose);const p=this.targetPose;for(const side of ['left','right']){const hand=vec(p.hands[side]);hand.applyAxisAngle(Y_AXIS,p.waist);this.handTargets[side].position.copy(hand);this.footTargets[side].position.copy(vec(p.feet[side]));this.footTargets[side].position.y+=.025;const points=[new THREE.Vector3(side==='left'?-.245:.245,1.575+p.stretch-p.crouch,0).applyAxisAngle(Y_AXIS,p.waist),hand];this.targetLines[side].geometry.setFromPoints(points);this.targetLines[side].computeLineDistances();}}
-  setMode(mode) {if(this.walk.active)this.setWalkMode(false);this.mode=['follow','partner','spar'].includes(mode)?mode:'follow';if(this.fallback)return;const paired=this.mode!=='follow';this.teacher.root.position.set(paired?.18:0,0,paired?-.25:-2.7);this.player.root.position.set(0,0,paired?1.15:1);this.targets.position.copy(this.player.root.position);this.playerPad.position.z=this.player.root.position.z;this.playerRing.position.z=this.player.root.position.z;this.classmates.forEach((c,i)=>{c.root.position.x=(i%2?-1:1)*(paired?3.1:2.15);});this._positionCamera();}
-  setEquipment(equipment='none') {this.equipment=equipment==='sword'?'sword':'none';if(this.fallback)return;for(const c of [this.teacher,this.player,...this.classmates])c.sword.visible=this.equipment==='sword';}
+  setMode(mode) {if(this.walk.active)this.setWalkMode(false);this.mode=['follow','partner','spar'].includes(mode)?mode:'follow';if(this.fallback)return;this._syncEquipment();const paired=this.mode!=='follow';this.teacher.root.position.set(paired?.18:0,0,paired?-.25:-2.7);this.player.root.position.set(0,0,paired?1.15:1);this.targets.position.copy(this.player.root.position);this.playerPad.position.z=this.player.root.position.z;this.playerRing.position.z=this.player.root.position.z;this.classmates.forEach((c,i)=>{c.root.position.x=(i%2?-1:1)*(paired?3.1:2.15);});this._positionCamera();}
+  get guandaoActive() {
+    return this.equipment==='guandao' && this.mode==='follow' && !this.walk.active;
+  }
+  setEquipment(equipment='none') {
+    this.equipment=['sword','guandao'].includes(equipment) ? equipment : 'none';
+    this._syncEquipment();
+    if (!this.fallback) this._positionCamera();
+  }
+  _syncEquipment() {
+    if (this.fallback) return;
+    // Long implements belong to solo demonstration only.
+    this.setClassmates(this.classmatesEnabled);
+    const prop = this.guandaoActive ? 'guandao' : this.equipment==='sword' ? 'sword' : 'none';
+    for (const c of [this.teacher,this.player]) {
+      c.setEquipment?.(this.walk.active && c===this.player ? 'none' : prop);
+    }
+    for (const c of this.classmates) {
+      c.setEquipment?.(prop==='sword' ? 'sword' : 'none');
+    }
+  }
   setCombatState(state = {}) {this.combatState={...this.combatState,...state};this.combatState.playerAttack=clamp(this.combatState.playerAttack,0,1);this.combatState.opponentAttack=clamp(this.combatState.opponentAttack,0,1);}
   setQuality(quality) {this.quality=quality==='low'?'low':'high';if(this.fallback)return;this.renderer.shadowMap.enabled=this.quality==='high';[...(this.classmates||[]),...this.residents.map(n=>n.person).filter(Boolean)].forEach(c=>c.details.forEach(m=>{m.visible=this.quality==='high';}));this.weatherGeo.setDrawRange(0,this.quality==='low'?120:this.particleCount);this.resize();}
-  setClassmates(enabled) {this.classmatesEnabled=!!enabled;if(!this.fallback)this.classmates.forEach((c,i)=>{c.root.visible=this.classmatesEnabled&&(!this.walk.active||i<2);});}
+  setClassmates(enabled) {this.classmatesEnabled=!!enabled;if(!this.fallback)this.classmates.forEach((c,i)=>{c.root.visible=this.classmatesEnabled&&!this.guandaoActive&&(!this.walk.active||i<2);});}
   getRoleScreenPositions() {
     if(this.fallback)return null;
     const position=person=>{
@@ -416,10 +473,19 @@ export class TrainingScene {
     const night=this.environment.time==='night',g=ctx.createLinearGradient(0,0,0,h);g.addColorStop(0,night?'#1b2940':'#bdd5d7');g.addColorStop(1,night?'#253d3c':'#69866d');ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
     const backdrop=this.fallbackVideo&&this.fallbackVideo.readyState>=2?this.fallbackVideo:this.fallbackPhoto;if(backdrop){ctx.globalAlpha=.65;const shift=this.walk.active?Math.sin(this.walk.yaw)*w*.1:0;try{ctx.drawImage(backdrop,-w*.1+shift,0,w*1.2,h*.73);}catch{/* A media decode failure must not stop the practice loop. */}finally{ctx.globalAlpha=1;}}
     ctx.fillStyle=night?'#344a43':'#a9b49d';ctx.beginPath();ctx.moveTo(0,h*.65);ctx.lineTo(w,h*.65);ctx.lineTo(w,h);ctx.lineTo(0,h);ctx.fill();
-    const draw=(pose,x,y,s,color,teacher=false)=>{const project=(v)=>[x+v[0]*s,y-v[1]*s-v[2]*s*.18];ctx.lineCap='round';ctx.lineJoin='round';const hip=project([0,1.05-pose.crouch,0]);const neck=project([0,1.67-pose.crouch,0]);ctx.strokeStyle=color;ctx.lineWidth=s*.29;ctx.beginPath();ctx.moveTo(...hip);ctx.lineTo(...neck);ctx.stroke();for(const side of ['left','right']){const sign=side==='left'?-1:1;const shoulder=project([sign*.22,1.55-pose.crouch,0]),hand=project(pose.hands[side]);ctx.lineWidth=s*.12;ctx.beginPath();ctx.moveTo(...shoulder);ctx.lineTo((shoulder[0]+hand[0])/2+sign*s*.08,(shoulder[1]+hand[1])/2+s*.05);ctx.lineTo(...hand);ctx.stroke();const foot=project(pose.feet[side]);ctx.lineWidth=s*.16;ctx.beginPath();ctx.moveTo(hip[0]+sign*s*.10,hip[1]);ctx.lineTo((hip[0]+foot[0])/2, (hip[1]+foot[1])/2);ctx.lineTo(...foot);ctx.stroke();ctx.fillStyle='#cda581';ctx.beginPath();ctx.ellipse(hand[0],hand[1],s*.036,s*.065,0,0,TAU);ctx.fill();}const head=project([0,1.86-pose.crouch,0]);ctx.fillStyle='#d5ad8b';ctx.beginPath();ctx.ellipse(head[0],head[1],s*.13,s*.17,0,0,TAU);ctx.fill();ctx.fillStyle=teacher?'#d4d1c6':'#34312b';ctx.beginPath();ctx.ellipse(head[0],head[1]-s*.09,s*.13,s*.075,0,Math.PI,TAU);ctx.fill();ctx.fillStyle='#31342b';ctx.fillRect(head[0]-s*.06,head[1],s*.015,s*.014);ctx.fillRect(head[0]+s*.05,head[1],s*.015,s*.014);};
+    const draw=(pose,x,y,s,color,teacher=false)=>{const project=(v)=>[x+v[0]*s,y-v[1]*s-v[2]*s*.18];ctx.lineCap='round';ctx.lineJoin='round';const hip=project([0,1.05-pose.crouch,0]);const neck=project([0,1.67-pose.crouch,0]);ctx.strokeStyle=color;ctx.lineWidth=s*.29;ctx.beginPath();ctx.moveTo(...hip);ctx.lineTo(...neck);ctx.stroke();for(const side of ['left','right']){const sign=side==='left'?-1:1;const shoulder=project([sign*.22,1.55-pose.crouch,0]),hand=project(pose.hands[side]);ctx.lineWidth=s*.12;ctx.beginPath();ctx.moveTo(...shoulder);ctx.lineTo((shoulder[0]+hand[0])/2+sign*s*.08,(shoulder[1]+hand[1])/2+s*.05);ctx.lineTo(...hand);ctx.stroke();const foot=project(pose.feet[side]);ctx.lineWidth=s*.16;ctx.beginPath();ctx.moveTo(hip[0]+sign*s*.10,hip[1]);ctx.lineTo((hip[0]+foot[0])/2, (hip[1]+foot[1])/2);ctx.lineTo(...foot);ctx.stroke();ctx.fillStyle='#cda581';ctx.beginPath();ctx.ellipse(hand[0],hand[1],s*.036,s*.065,0,0,TAU);ctx.fill();}const head=project([0,1.86-pose.crouch,0]);ctx.fillStyle='#d5ad8b';ctx.beginPath();ctx.ellipse(head[0],head[1],s*.13,s*.17,0,0,TAU);ctx.fill();ctx.fillStyle=teacher?'#d4d1c6':'#34312b';ctx.beginPath();ctx.ellipse(head[0],head[1]-s*.09,s*.13,s*.075,0,Math.PI,TAU);ctx.fill();ctx.fillStyle='#31342b';ctx.fillRect(head[0]-s*.06,head[1],s*.015,s*.014);ctx.fillRect(head[0]+s*.05,head[1],s*.015,s*.014);
+      if (this.guandaoActive) drawGuandao(ctx,project(pose.hands.left),project(pose.hands.right),s);
+    };
     if(this.walk.active){this._renderWalkFallback(ctx,w,h,draw);return;}
+    if(this.guandaoActive) {
+      // Separate the silhouettes and leave room for both blade tips on mobile.
+      const scale=Math.min(h*.288,w*.178);
+      draw(tp,w*(this.cameraMode==='first'?.53:.29),h*.78,scale,'#ece3cb',true);
+      if(this.cameraMode!=='first')draw(pp,w*.775,h*.9,scale*1.06,'#287d70');
+    } else {
     if(this.classmatesEnabled){for(let i=0;i<6;i++)draw(this.teacherPose,w*(i%2?.78:.22),h*(.65+Math.floor(i/2)*.1),h*(.13+Math.floor(i/2)*.018),['#9b7381','#577e99','#9b8a60','#67897c','#86749b','#648694'][i]);}
     const paired=this.mode!=='follow';draw(tp,w*(paired?.43:.5),h*.67,h*(paired?.24:.20),'#ece3cb',true);if(this.cameraMode!=='first')draw(pp,w*(paired?.60:.49),h*.96,h*(this.cameraMode==='second'?.31:.24),'#287d70');
+    }
     ctx.fillStyle='rgba(15,39,37,.8)';ctx.fillRect(12,12,Math.min(w-24,260),31);ctx.fillStyle='#e4f1df';ctx.font='13px system-ui';ctx.fillText(this.compatibilityLabel||'2D compatibility mode',22,32,Math.min(w-44,240));
   }
   _renderWalkFallback(ctx,w,h,draw){

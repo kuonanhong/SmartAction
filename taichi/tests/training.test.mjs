@@ -142,10 +142,10 @@ test('combat declares wins and losses once and bounds health at zero',()=>{
   loser.reset();assert.equal(loser.playerHealth,100);assert.equal(loser.finished,false);assert.equal(loser.active,false);
 });
 
-test('13 curricula include distinct 37, 12 and eight-section pose sequences',()=>{
-  assert.equal(curricula.length,13);assert.equal(defaultCurriculumId,'cheng37');
-  assert.equal(new Set(curricula.map(c=>c.id)).size,13);
-  for(const [id,n]of[['cheng37',37],['tai12',12],['baduanjin',8]])assert.equal(curricula.find(c=>c.id===id).moves.length,n);
+test('14 curricula include distinct 37, 12 and eight-section pose sequences',()=>{
+  assert.equal(curricula.length,14);assert.equal(defaultCurriculumId,'cheng37');
+  assert.equal(new Set(curricula.map(c=>c.id)).size,14);
+  for(const [id,n]of[['cheng37',37],['tai12',12],['baduanjin',8],['guandao',10]])assert.equal(curricula.find(c=>c.id===id).moves.length,n);
   const fingerprints=[];
   for(const c of curricula){
     assert.equal(c.verified,false);assert.ok(c.sourceNote.zh&&c.sourceNote.en);
@@ -160,7 +160,7 @@ test('13 curricula include distinct 37, 12 and eight-section pose sequences',()=
       }
     }
   }
-  assert.equal(new Set(fingerprints).size,13,'different labels must not conceal identical courses');
+  assert.equal(new Set(fingerprints).size,14,'different labels must not conceal identical courses');
 });
 
 test('language dictionaries are complete and coordinate links preserve place and language',()=>{

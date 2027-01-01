@@ -1,3 +1,4 @@
+import { guandaoCourse } from './guandao.js';
 import { applyCurriculumLocalesV4 } from './curricula-locales-v4.js';
 import { applyCurriculumLocalesV3 } from './curricula-locales-v3.js';
 /* SmartAction practice-game curriculum.
@@ -806,5 +807,7 @@ function addChineseLocales(value){
 for(const c of curricula) addChineseLocales(c);
 applyCurriculumLocalesV3(curricula);
 applyCurriculumLocalesV4(curricula);
+// Append after the original translation passes to preserve their per-course tables.
+curricula.push(guandaoCourse(P, curricula));
 export const curriculumById = Object.fromEntries(curricula.map(c=>[c.id,c]));
 

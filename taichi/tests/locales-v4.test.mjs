@@ -46,8 +46,8 @@ test('Browser preference order and explicit stored language determine detection,
   Object.defineProperty(globalThis,'navigator',{configurable:true,value:{languages:['ru-RU','en-US']}});assert.equal(detectLanguage(),'ru');
  }finally{if(oldNavigator)Object.defineProperty(globalThis,'navigator',oldNavigator);else delete globalThis.navigator;if(oldStorage)Object.defineProperty(globalThis,'localStorage',oldStorage);else delete globalThis.localStorage;}
 });
-test('18 locales cover all 13 courses, 131 moves and 24 continuation names',()=>{
- assert.equal(curricula.length,13);assert.equal(curricula.flatMap(c=>c.moves).length,131);
+test('18 locales cover all 14 courses, 141 moves and 24 continuation names',()=>{
+ assert.equal(curricula.length,14);assert.equal(curricula.flatMap(c=>c.moves).length,141);
  assert.equal(curricula.flatMap(c=>c.moves.flatMap(m=>m.continuations||[])).length,24);
  for(const lang of supportedLanguages)for(const c of curricula){
   for(const k of ['name','description','sourceNote'])assert.ok(c[k][lang]?.trim(),`${c.id}/${k}/${lang}`);
@@ -61,7 +61,7 @@ test('18 locales cover all 13 courses, 131 moves and 24 continuation names',()=>
 });
 test('Existing 15-language curriculum and all pose geometry remain unchanged from v3',()=>{
  function strip(v){if(Array.isArray(v))return v.map(strip);if(!v||typeof v!=='object')return v;const mapped=Object.hasOwn(v,'en')&&Object.hasOwn(v,'zh');return Object.fromEntries(Object.entries(v).filter(([k])=>!mapped||!additional.includes(k)).map(([k,x])=>[k,strip(x)]));}
- const digest=createHash('sha256').update(JSON.stringify(strip(curricula))).digest('hex');
+ const digest=createHash('sha256').update(JSON.stringify(strip(curricula.filter(c=>c.id!=='guandao')))).digest('hex');
  assert.equal(digest,'c9862a31013288b1c57862acb3c3c7007ada061b7909500462e6dd33d3082313');
 });
 test('New curriculum cues retain virtual-sword and knee-turn limitations',()=>{

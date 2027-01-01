@@ -314,8 +314,11 @@
     const w = Math.min(400, vw - 16);
     panel.style.width = w + 'px';
     panel.style.left = Math.max(8, Math.min(r.left, vw - w - 8)) + 'px';
-    panel.style.top = (r.bottom + 6) + 'px';
-    panel.style.maxHeight = Math.max(140, vh - r.bottom - 16) + 'px';
+    const below = vh - r.bottom - 14, above = r.top - 14;
+    const up = below < 280 && above > below;
+    panel.style.maxHeight = Math.max(0, up ? above : below) + 'px';
+    panel.style.top = up ? 'auto' : (r.bottom + 6) + 'px';
+    panel.style.bottom = up ? (vh - r.top + 6) + 'px' : 'auto';
   }
   function taichiClose() { if (TM.panel && !TM.panel.hidden) { TM.panel.hidden = true; if (TM.a) TM.a.setAttribute('aria-expanded', 'false'); } }
   function taichiOpen() { if (TM.panel) { picksClose(); TM.panel.hidden = false; TM.a.setAttribute('aria-expanded', 'true'); taichiPlace(); } }
@@ -354,6 +357,45 @@
       }
       link.addEventListener('click', () => taichiClose());
       panel.append(link);
+      // Keep the video list and its count separate from this local game.
+      if (i === 0) {
+        const titles = {
+          'zh-TW':'春秋大刀・空手觀摩', 'zh-CN':'春秋大刀・空手观摩',
+          en:'Guandao · Interactive demo', fr:'Guandao · Démonstration interactive',
+          ja:'春秋大刀・動きの実演', es:'Guandao · Demostración interactiva',
+          ko:'춘추대도 동작 시범', vi:'Xuân Thu đại đao · Xem mẫu',
+          th:'ง้าวกวนอู · ชมการสาธิต', id:'Guandao · Demo interaktif',
+          ms:'Guandao · Demo interaktif', fil:'Guandao · Panoorin ang galaw',
+          de:'Guandao · Interaktive Demo', pt:'Guandao · Demonstração interativa',
+          it:'Guandao · Dimostrazione interattiva', ru:'Гуаньдао · Показ движений',
+          hi:'गुआनदाओ · प्रदर्शन', tr:'Guandao · Etkileşimli gösterim', ar:'غوان داو · عرض تفاعلي',
+          bn:'গুয়ানদাও · প্রদর্শনী', ur:'گوان داؤ · مظاہرہ', fa:'گوان‌دائو · نمایش حرکات',
+          sw:'Guandao · Onyesho', pl:'Guandao · Pokaz ruchów', uk:'Ґуаньдао · Показ рухів',
+          nl:'Guandao · Interactieve demo', ta:'குவான்டாவ் · செயல்விளக்கம்',
+          te:'గ్వాన్‌దావో · ప్రదర్శన', mr:'ग्वानदाओ · प्रात्यक्षिक',
+          gu:'ગુઆનદાઓ · નિદર્શન', pa:'ਗੁਆਨਦਾਓ · ਪ੍ਰਦਰਸ਼ਨ',
+          my:'ကွမ်းတောက် · သရုပ်ပြမှု', ha:'Guandao · Nunin motsi'
+        };
+        const game = document.createElement('a');
+        game.href = new URL(location.protocol === 'file:' ? 'taichi/index.html?course=guandao' : 'taichi/?course=guandao', base).href;
+        game.className = 'sa-yt-item sa-guandao';
+        const title = document.createElement('span'), badge = document.createElement('small');
+        title.textContent = titles[selected] || (zh ? titles['zh-TW'] : titles.en);
+        badge.textContent = zh ? '3D 互動 ↗' : '3D ↗';
+        if (selected === 'zh-CN') badge.textContent = '3D 互动 ↗';
+        game.append(title, badge);
+        game.addEventListener('click', taichiClose);
+        panel.append(game);
+      }
+    });
+    panel.addEventListener('keydown', event => {
+      if (!['ArrowUp','ArrowDown','Home','End'].includes(event.key)) return;
+      event.preventDefault();
+      const items = Array.from(panel.querySelectorAll('a'));
+      const i = items.indexOf(document.activeElement);
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? items.length - 1 :
+        (i + (event.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+      items[next].focus();
     });
     document.body.append(panel);
     TM.a = a;
@@ -459,6 +501,8 @@
       '.sa-yt-panel .sa-yt-item{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px;padding:6px 10px;border-radius:8px;box-sizing:border-box;color:#073f3a;text-decoration:none;font-weight:600}',
       '.sa-yt-panel .sa-yt-item:hover,.sa-yt-panel .sa-yt-item:focus-visible{background:#eef7f5}',
       '.sa-yt-panel .sa-yt-item:focus-visible{outline:3px solid #135e98;outline-offset:-3px}',
+      '.sa-yt-panel .sa-guandao{background:#fff4dc;color:#543b14;border:1px solid #ead5a7;margin:4px 0;min-height:44px}',
+      '.sa-yt-panel .sa-guandao small{background:#165649;color:#fff}',
       '.sa-yt-panel .sa-yt-item-all{background:#07574f;color:#fff;margin-bottom:4px}',
       '.sa-yt-panel .sa-yt-item-all:hover,.sa-yt-panel .sa-yt-item-all:focus-visible{background:#033c36;color:#fff}',
       '.sa-yt-panel .sa-yt-item small{flex:0 0 auto;font-size:12px;font-weight:600;padding:1px 7px;border-radius:9px;background:#eef2f4;color:#516772;white-space:nowrap}',

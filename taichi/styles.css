@@ -253,3 +253,152 @@ body.practice-focus[data-layout-constrained="true"] #practiceShell{overflow:hidd
 @media(orientation:landscape) and (max-height:600px){#controlDock .quick-controls{max-width:900px}#controlDock .quick-controls>button{font-size:10px}#controlDock .direct-voice-row{max-width:900px}#controlDock .quick-status{font-size:10px;max-height:15px}}
 
 #controlDock #voiceBtn{max-width:none;font-size:11px}
+
+/* 4.2 · keep lesson selection above the stage, optional tools below it. */
+.masthead{height:72px}
+.studio{padding-top:20px;gap:24px}
+.feature-course{position:relative;isolation:isolate;display:flex;align-items:flex-start;flex-direction:column;justify-content:center;gap:6px;overflow:hidden;border:1px solid #234a40;border-radius:15px;padding:14px 16px;width:100%;min-height:124px;color:#fffaf0;background:#1d5145;text-align:start;margin-bottom:18px;box-shadow:0 3px 8px #234b3310}
+.feature-course .ink-art{position:absolute;z-index:-2;top:0;right:0;height:100%;width:100%;pointer-events:none}
+.feature-course:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#123f38ea 0%,#164638bc 39%,transparent 72%)}
+.feature-course strong{font-family:"Songti TC","Noto Serif TC",serif;font-size:26px;font-weight:700;letter-spacing:.08em;line-height:1.22;max-width:73%;overflow-wrap:anywhere;text-shadow:0 1px 5px #193531}
+.feature-course:hover{box-shadow:0 4px 14px #35563935}
+.feature-course:focus-visible{outline-color:#97642a}
+#featuredLabel{color:#ffda93;font-size:13px;letter-spacing:.1em;font-weight:650}
+.feature-go{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;line-height:1.4;text-shadow:0 1px 2px #10372e}
+.feature-go>span:first-child{max-width:188px}
+.feature-go>span:last-child{font-size:17px;color:#ffda93}
+.feature-course[aria-pressed=true] .feature-go>span:last-child{display:none}
+.course-details{margin-top:14px}
+.course-details .course-note,.course-details .level-details{font-size:14px;line-height:1.65;color:#40594f}
+.settings-panel .field>span{font-size:13px;color:#38584d}
+.settings-panel .field select{min-height:44px;font-size:14px;min-width:0}
+.settings-panel .setting-details>summary{min-height:46px;font-size:15px;line-height:1.4;padding:12px 0}
+#practiceShell .practice-topbar{background:#fffefa;padding:10px 14px 7px}
+#practiceShell .toolbar-main,#practiceShell .toolbar-minor{gap:7px}
+#practiceShell .toolbar-main>button,#practiceShell .toolbar-minor #focusBtn{max-width:none;min-height:44px;font-size:14px;min-width:44px;padding:7px 14px;border-radius:10px}
+#practiceShell .toolbar-main #startBtn{min-width:96px;font-weight:650}
+#watchCourse[aria-pressed=true]{background:#f1e5ce;border-color:#b69858;color:#543e19}
+#practiceShell .practice-caption{margin-top:7px;gap:10px}
+#practiceShell .move-card-heading{max-width:540px;gap:9px;padding:0;display:flex}
+#practiceShell .move-card-heading .pick-step{position:relative;min-width:0;display:flex;align-items:center;flex:1;min-height:44px;padding-inline:3px}
+.pick-step select{position:absolute;inset:0;width:100%;height:100%;opacity:0;z-index:1}
+.can-pick .pick-step:after{content:'';flex:none;width:7px;height:7px;transform:rotate(45deg);border:solid #316a56;border-width:0 2px 2px 0;margin:0 6px 4px 12px}
+.pick-step:focus-within{box-shadow:inset 0 0 0 2px #a77936;border-radius:8px}
+#practiceShell .pick-step #moveName{font-size:21px;font-weight:650;letter-spacing:.04em;font-family:"Songti TC","Noto Serif TC",serif}
+#practiceShell .move-count{font:600 13px/1.4 system-ui;font-variant-numeric:tabular-nums;color:#4a685d}
+.move-step{border:1px solid #ccdacf;border-radius:10px;background:#f5f8f4;color:#215a4a;display:grid;place-items:center;font:26px/1 system-ui;flex:0 0 44px;min-height:44px;padding:0 0 3px}
+.move-step:disabled{cursor:default;opacity:.42}
+.move-step:enabled:hover{color:white;background:#235849}
+#demoSpeed,#practiceShell .walk-toggle-row>button{border:1px solid #cedad3;border-radius:10px;min-height:44px;font-size:14px;color:#21463d;background:#f9faf5;padding:4px 9px;width:auto}
+#demoSpeed{font-weight:600;padding:0 3px}
+#practiceShell .scene-heading{pointer-events:none;display:flex;max-width:60%;text-shadow:none}
+#practiceShell .scene-heading>div{background:#133c36eb;color:#fffdf5;border-radius:11px;padding:9px 13px;max-width:100%;letter-spacing:0}
+#practiceShell .scene-heading .scene-kicker{display:none}
+#practiceShell .scene-heading #locationName{font-size:16px;color:#fffdf5;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;line-height:1.5;margin:0;text-shadow:none}
+#practiceShell .scene-camera select{color:#143e33;background:#fffff4f5;font-size:13px;border-radius:10px}
+#practiceShell .scene-tags>span{font-size:13px;font-weight:600}
+#practiceShell .phase-pill{font-size:13px;color:white;background:#143d35e8}
+#practiceShell .photo-credit{background:#183329a8;text-shadow:none;border-radius:5px;padding:3px 6px;line-height:1.35}
+#controlDock .quick-controls>button,#controlDock #voiceBtn{font-size:14px}
+#controlDock .quick-status,#controlDock .practice-footnote,#controlDock .limb-switch,#controlDock .body-buttons button,#controlDock .hand-depth button{font-size:12px}
+#controlDock .practice-footnote{color:#335142}
+#controlDock .direct-voice-row:has(audio[hidden]){display:none}
+#controlDock .direct-voice-row{gap:14px}
+#controlDock .direct-voice-meta{font-size:12px;flex:1}
+#controlDock #directVoiceName{overflow-wrap:anywhere}
+#controlDock #directVoiceLink{font-size:12px}
+#controlDock .quick-controls>button{border-radius:10px}
+#controlDock .control-center-rail{scrollbar-width:thin}
+#controlDock .demo-cue{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 16px;line-height:1.65;padding:10px 5px 16px;text-align:center;color:#224639;font-size:17px}
+#demoStep{font-size:19px;font-family:"Songti TC",serif}
+body.watching #controlDock>:not(#demoCue):not(#quickControls){display:none}
+body.watching #controlDock .quick-controls{max-width:590px}
+#practiceShell [hidden]{display:none!important}
+@media(max-width:1050px){
+ #practiceShell .toolbar-main>button,#practiceShell .toolbar-minor #focusBtn{padding-inline:8px;font-size:13px}
+ #practiceShell .toolbar-main #startBtn{min-width:64px}
+ .feature-course .ink-art{width:90%}
+ .feature-course strong{font-size:22px}
+}
+@media(max-width:860px) and (orientation:portrait),(max-width:860px) and (min-height:601px){
+ body:not(.practice-focus) .studio{display:grid;grid-template-columns:1fr 1fr;align-items:start;gap:8px 14px;padding:10px 12px}
+ body:not(.practice-focus) .settings-panel{display:contents}
+ .studio .feature-course,.studio .course-settings,.studio .practice-panel,.studio .setting-details[open]{grid-column:1/-1;min-width:0}
+ .studio .practice-panel{order:1}
+ .studio .setting-details{order:2;min-width:0;margin:0}
+ .studio .feature-course{min-height:78px;gap:3px;margin:0;padding:9px 14px;border-radius:12px}
+ .feature-course .ink-art{width:230px}
+ .feature-course:before{background:linear-gradient(90deg,#17463d 32%,transparent 75%)}
+ .feature-course strong{font-size:20px}
+ #featuredLabel{font-size:11px}
+ .feature-go>span:first-child{max-width:100%}
+ .feature-go{font-size:12px}
+ .feature-go>span:last-child{line-height:.8}
+ .settings-panel .course-settings{gap:8px;padding:0;margin:0;grid-template-columns:minmax(0,1.8fr) minmax(0,1fr) minmax(0,1.1fr)}
+ .settings-panel .course-settings .field{min-width:0;gap:3px;grid-column:auto}
+ .settings-panel .course-settings select{font-size:13px;min-height:44px;padding:4px}
+ .settings-panel .course-settings .field>span{font-size:12px}
+ .studio .practice-extras{gap:8px}
+}
+@media(max-width:640px){
+ .masthead{height:58px}
+ #practiceShell .practice-topbar{padding:6px}
+ #practiceShell .practice-toolbar,#practiceShell .toolbar-main,#practiceShell .toolbar-minor,#practiceShell .practice-caption,#practiceShell .move-card-heading{gap:4px}
+ #practiceShell .toolbar-main>button,#practiceShell .toolbar-minor #focusBtn,#practiceShell .toolbar-main #startBtn{flex:1 1 auto;min-width:44px;font-size:12px;padding:3px;overflow-wrap:anywhere}
+ #practiceShell .toolbar-minor #focusBtn{max-width:57px;width:57px;padding-inline:2px}
+ #practiceShell .toolbar-minor>button{width:44px}
+ #practiceShell .pick-step #moveName{font-size:16px;letter-spacing:0}
+ #practiceShell .practice-caption{margin-top:4px}
+ #practiceShell .move-count{font-size:11px;letter-spacing:-.04em}
+ #demoSpeed,#practiceShell .walk-toggle-row>button{min-width:44px;font-size:12px;padding:2px 3px}
+ .can-pick .pick-step:after{margin-inline:5px 4px;width:6px;height:6px}
+ #controlDock .quick-controls>button,#controlDock #voiceBtn{font-size:12px}
+ #practiceShell .scene-heading{left:8px;top:8px;max-width:54%}
+ #practiceShell .scene-heading>div{padding:6px 8px}
+ #practiceShell .scene-heading #locationName{font-size:13px}
+ #practiceShell .scene-camera{top:8px;right:8px}
+ #practiceShell .scene-camera select{font-size:12px;max-width:128px}
+ #practiceShell .photo-credit{font-size:9px;max-width:63%}
+ #practiceShell .scene-tags>span{font-size:11px}
+ #controlDock .demo-cue{padding:4px 8px 9px;font-size:15px;line-height:1.5;display:grid}
+ #controlDock .quick-status,#controlDock .practice-footnote{font-size:11px}
+ #controlDock .limb-switch{font-size:10px}
+ #controlDock .direct-voice-row{gap:7px}
+ #controlDock .direct-voice-meta{font-size:10px}
+}
+@media(max-width:400px){
+ #practiceShell .move-card-heading{position:relative}
+ #practiceShell .move-count{position:absolute;right:51px;bottom:0;font-size:10px}
+ #practiceShell .pick-step #moveName{margin-bottom:10px}
+ .can-pick .pick-step:after{margin-bottom:14px}
+ #practiceShell .toolbar-main #replayBtn{font-size:11px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ #practiceShell .practice-topbar{display:flex;flex-wrap:wrap;gap:3px;padding:2px 4px}
+ #practiceShell .practice-toolbar,#practiceShell .practice-caption{flex:1 1 315px;margin:0;gap:3px;min-width:0}
+ #practiceShell .toolbar-main>button,#practiceShell .toolbar-minor #focusBtn,#practiceShell .toolbar-main #startBtn{font-size:11px;padding:2px 4px;min-width:44px;flex-shrink:1}
+ #practiceShell .pick-step #moveName{font-size:14px}
+ #practiceShell .move-card-heading{gap:4px}
+ #practiceShell #demoSpeed,#practiceShell .walk-toggle-row>button{min-width:44px;padding:2px 4px;font-size:11px}
+ #practiceShell .scene-heading>div{padding:3px 7px}
+ #practiceShell .scene-heading #locationName{font-size:12px}
+ #controlDock .demo-cue{font-size:13px;padding:1px 3px}
+ body.watching #controlDock .quick-controls{display:none}
+}
+@media (prefers-reduced-motion:reduce){.feature-course{transition:none}}
+
+
+#practiceShell .scene-heading .scene-weather{background:#153d35e8;color:white;padding:6px 10px;border-radius:12px;opacity:1;font-size:12px}
+@media(max-width:640px) and (orientation:portrait){
+ body.can-pick #controlDock .control-center-rail{display:grid;grid-template-columns:auto minmax(0,1fr);gap:5px 10px;max-height:none;overflow:visible;min-width:0}
+ body.can-pick #controlDock .body-controls{grid-column:1/-1;justify-content:space-between;gap:4px;width:100%}
+ body.can-pick #controlDock .body-buttons{gap:2px}
+ body.can-pick #controlDock .hand-depth{width:98px}
+ body.can-pick #controlDock .advanced-controls{max-width:none;min-width:0}
+ body.can-pick #controlDock .advanced-controls summary{font-size:12px}
+ body.can-pick #controlDock .advanced-controls[open],body.can-pick #controlDock #achievement{grid-column:1/-1}
+ body.can-pick #controlDock .advanced-control-buttons{justify-content:center}
+}
+#controlDock .limb-switch{padding:1px;font-size:10px;line-height:1.12;text-align:center}
+#controlDock .limb-switch.short-side{font-size:12px;font-weight:650}
+#controlDock .limb-switch.short-side:before{display:block;content:'⇄';font-size:16px;line-height:1.15}

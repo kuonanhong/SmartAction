@@ -1,5 +1,5 @@
 {
-  "version": "4.1.0",
+  "version": "4.2.0",
   "files": [
     "assets/icon.svg",
     "assets/photos/weiwuying.jpg",
@@ -1171,6 +1171,7 @@
     "data/curricula-locales-v3.js",
     "data/curricula-locales-v4.js",
     "data/curricula.js",
+    "data/guandao.js",
     "data/localization-v3-audio-validation.json",
     "data/localization-v3-audio.js",
     "data/localization-v3-base.js",
@@ -1210,12 +1211,14 @@
     "js/coach-locales-v4.js",
     "js/coach.js",
     "js/combat.js",
+    "js/guandao.js",
     "js/i18n.js",
     "js/layout.js",
     "js/locations.js",
     "js/messages.js",
     "js/offline-cache.js",
     "js/offline-photos.js",
+    "js/practice-nav.js",
     "js/scene-walk-state.js",
     "js/scene.js",
     "js/speech.js",
@@ -1243,5 +1246,5 @@
     "vendor/wllama/main/package.json",
     "vendor/wllama/runtime-manifest.json"
   ],
-  "optionalBytes": 115091522
+  "optionalBytes": 115162312
 }

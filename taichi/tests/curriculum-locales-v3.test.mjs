@@ -11,9 +11,9 @@ function oldContent(v){
  const mapped=Object.hasOwn(v,'en')&&Object.hasOwn(v,'zh');
  return Object.fromEntries(Object.entries(v).filter(([k])=>!mapped||old.includes(k)).map(([k,x])=>[k,oldContent(x)]));
 }
-test('All 15 locales cover each course, each of 131 moves, and all 24 continuation names',()=>{
- assert.equal(curricula.length,13);
- assert.equal(curricula.flatMap(c=>c.moves).length,131);
+test('All 15 locales cover each course, each of 141 moves, and all 24 continuation names',()=>{
+ assert.equal(curricula.length,14);
+ assert.equal(curricula.flatMap(c=>c.moves).length,141);
  assert.equal(curricula.flatMap(c=>c.moves.flatMap(m=>m.continuations||[])).length,24);
  for(const c of curricula)for(const lang of languages){
   for(const key of ['name','description','sourceNote'])assert.ok(typeof c[key][lang]==='string'&&c[key][lang].trim(),`${c.id}.${key}.${lang}`);
@@ -35,7 +35,7 @@ test('Added locales never substitute English paragraphs for mapped teaching cont
  }
 });
 test('Locale addition preserves original pose geometry, metadata, and all existing-language content',()=>{
- const digest=createHash('sha256').update(JSON.stringify(oldContent(curricula))).digest('hex');
+ const digest=createHash('sha256').update(JSON.stringify(oldContent(curricula.filter(c=>c.id!=='guandao')))).digest('hex');
  // Fingerprint taken from the delivered v2 archive before this locale addition.
  assert.equal(digest,'3e1284a58d240db5d3f5a8202dacbaf7411917c7c4d0686f6e7ab9fb287c2fa0');
 });

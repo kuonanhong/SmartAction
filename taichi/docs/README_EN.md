@@ -1,8 +1,18 @@
-# SmartAction Tai Chi Practice Game v4
+# SmartAction Tai Chi Practice Game v4.2.0
 
-A downloadable static practice game for GitHub Pages. Defaults: Weiwuying, Kaohsiung; Cheng Man-ching's 37 named sections. Includes 13 curricula, 131 practice nodes, 18 interface/curriculum languages and a photo-backed virtual park walk.
+A downloadable static practice game for GitHub Pages. Start with Cheng Man-ching’s 37 forms at Weiwuying in Kaohsiung. Explore 14 courses and 141 practice moves in 18 languages, or take a virtual park walk.
 
 **繁體中文完整教學：[README_ZH.md](README_ZH.md) · [HTML 手冊](guide.html)**
+
+## Guandao · slow, empty-hand practice
+
+[Start with Guan raises the blade](../index.html?course=guandao) · [Open move 2, Canopy of white clouds](../index.html?course=guandao&move=2)
+
+Choose **Guandao** in **Follow teacher** mode. Watch how changing the height of each hand tilts the virtual blade. Keep your hands empty. These ten movements are game adaptations without instructor review.
+
+1. Select **Watch all** to watch from the current move to the end without scoring. Select **Practise** to return to the current move.
+2. Use **Choose move**, **Previous move** or **Next move** to navigate. Try **Demo speed** at 0.5× and select **Show again** to replay the current move. Speeds are 0.5×, 0.75×, 1×, 1.25× and 1.5×.
+3. Append `?course=guandao&move=2` to the practice URL to share the second move. Replace 2 with a number from 1 to 10 for another move.
 
 ## Quick start
 

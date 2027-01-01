@@ -14,3 +14,17 @@ test('v4.1 versioned core URLs refresh over network and reopen from installed ba
   assert.ok(requests.every(url=>url.endsWith('?v=4.1.0')));
  }
 });
+
+test('4.2 offline deep links use the installed shell without a separate entry per movement',async()=>{
+ const handlers={},hits=[];
+ const root='https://example.test/SmartAction/taichi/';
+ const cache={match:async key=>{hits.push(key);return key===root+'index.html'?new Response('installed-app'):undefined;}};
+ const context={URL,Response,Headers,Number,fetch:async()=>{throw Error('offline');},caches:{open:async()=>cache},self:{location:{href:root+'service-worker.js'},addEventListener:(name,fn)=>handlers[name]=fn}};
+ vm.createContext(context);vm.runInContext(script,context);
+ for(const suffix of ['?course=guandao&move=8','index.html?course=guandao']){
+   let response;
+   handlers.fetch({request:new Request(root+suffix),respondWith:p=>{response=p;}});
+   assert.equal(await(await response).text(),'installed-app');
+ }
+ assert.deepEqual(hits,[root+'index.html',root+'index.html']);
+});

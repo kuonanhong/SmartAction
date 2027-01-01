@@ -1,3 +1,4 @@
+import {navLabels,deepLink,selectStep} from './practice-nav.js';
 import {TrainingScene} from './scene.js';
 import {curricula,defaultCurriculumId} from '../data/curricula.js';
 import {locations} from '../data/locations.js';
@@ -31,7 +32,14 @@ function options(element,items,current) {
   element.replaceChildren(...items.map(({value,label})=>{const o=document.createElement('option');o.value=value;o.textContent=label;return o;}));
   element.value=current;
 }
-let course=curricula.find(c=>c.id===defaultCurriculumId)||curricula[0];
+const initial=deepLink(location.href,curricula,defaultCurriculumId);
+const featured=curricula.find(c=>c.id==='guandao');
+let course=initial.course,watching=false,watchDone=false,demoSpeed=1;
+try {
+  const saved=Number(localStorage.getItem('smartaction-demo-speed'));
+  if([.5,.75,1,1.25,1.5].includes(saved))demoSpeed=saved;
+}catch{}
+$('demoSpeed').value=String(demoSpeed).replace(/^0\./,'.');
 let level='basic',mode='follow',selectedLeg='left',selectedHand='right',player=neutralPose();
 const poseAssistance=new PoseAssistance();
 let session,combat,partner,scene,currentPlace=locations[0],voice=true,modelBusy=false,chatBusy=false;
@@ -94,11 +102,71 @@ function renderNewMessages(){document.querySelectorAll('[data-msg]').forEach(el=
 function renderLevel(){
   const rule=LEVELS[level];$('levelDetails').textContent=msg('levelRule',{score:rule.threshold,minimum:rule.minimum,hold:rule.hold.toFixed(1),tolerance:rule.tolerance.toFixed(2)})+(level==='master'?' '+msg('masterRule'):'');
 }
-function makeSession(){
+// Only the selected course and move are encoded. No camera, location or
+// progress data goes into a link, and opening a link never starts playback.
+function updateLink(){
+  if(location.protocol==='file:')return;
+  const url=new URL(location.href);
+  url.searchParams.set('course',course.id);
+  url.searchParams.set('move',String(session.index+1));
+  if(location.href!==url.href)try{history.replaceState(history.state,'',url.href);}catch{}
+}
+function showNavigation(){
+  const label=navLabels(language),enabled=mode==='follow'&&!walkActive;
+  const selected=course.id===featured.id;
+  $('featuredLabel').textContent=(selected?'✓ ': '')+label.featured+'  ·  '+String(featured.moves.length).padStart(2,'0');
+  $('featuredTitle').textContent=local(featured.name).split(/[·・]/)[0].trim();
+  $('featuredSafety').textContent=label.safe;
+  $('featuredCourse').setAttribute('aria-pressed',String(selected));
+  $('featuredCourse').disabled=walkActive;
+  $('courseInfo').textContent=label.about;
+  $('watchCourse').hidden=!enabled;
+  $('watchCourse').textContent=watching?label.exit:label.watch;
+  $('watchCourse').setAttribute('aria-pressed',String(watching));
+  $('demoSpeed').hidden=!enabled;
+  $('demoSpeed').title=label.speed;
+  $('demoSpeed').setAttribute('aria-label',label.speed);
+  $('previousMove').disabled=session.index===0;
+  $('nextMove').disabled=session.index===course.moves.length-1;
+  for(const [id,title] of [['previousMove',label.prev],['nextMove',label.next],['pickMove',label.pick]]){
+    $(id).setAttribute('aria-label',title);$(id).hidden=!enabled;$(id).title=title;
+  }
+  const pick=$('pickMove'),catalog=course.id+'-'+language;
+  if(pick.dataset.catalog!==catalog){
+    options(pick,course.moves.map((m,i)=>({value:String(i),label:String(i+1).padStart(2,'0')+'  '+local(m.name)})),String(session.index));
+    pick.dataset.catalog=catalog;
+  }
+  pick.value=String(session.index);
+  document.body.classList.toggle('watching',watching&&!walkActive);
+  document.body.classList.toggle('can-pick',enabled);
+  $('demoCue').hidden=!watching||walkActive;
+  $('demoStep').textContent=watchDone?label.end:local(session.move.name);
+  $('demoTip').textContent=local(session.move.cues).join(' ');
+  $('walkBtn').hidden=watching;
+  $('assistBtn').disabled=walkActive||watching;
+  $('moveName').title=local(session.move.name);
+}
+function jumpTo(index){
+  if(walkActive||mode!=='follow'||!course.moves[index])return;
+  poseAssistance.cancel();clearHeld();stopDirectVoice();speech.stop();
+  watchDone=false;
+  $('assistStatus').hidden=true;$('achievement').hidden=true;
+  selectStep(session,index);
+  sparMoveTime=0;
+  updateUi(scorePose(player,session.target,level));
+}
+function pickCourse(next){
+  if(!next||walkActive)return;
+  course=next;$('course').value=next.id;
+  if(course.id==='guandao'){mode='follow';$('mode').value=mode;}
+  speech.stop();stopDirectVoice();makeSession();updateLink();status(msg('welcome'));
+}
+function makeSession(index=0){
   if(walkActive)return;clearHeld();poseAssistance.cancel();if($('assistStatus'))$('assistStatus').hidden=true;
+  watching=false;watchDone=false;
   session=new TrainingSession(course.moves,{level,mode,requireInput:true,onEvent:event=>{
-    if(event.type==='demo'){bodyMetrics=null;tracker?.setTarget(event.move.pose);showMove();speak(local(event.move.name));status(msg('demo'));}
-    if(event.type==='wait')status(msg('wait'));
+    if(event.type==='demo'){updateLink();bodyMetrics=null;tracker?.setTarget(event.move.pose);showMove();speak(local(event.move.name));status(msg('demo'));}
+    if(event.type==='wait'&&!watching)status(msg('wait'));
     if(event.type==='success'){
       status(msg('success'));const key=`${course.id}:${session.index}:${level}`;
       completed[key]=Math.max(completed[key]||0,event.result.score);try{localStorage.setItem('smartaction-progress',JSON.stringify(completed));}catch{}
@@ -130,10 +198,16 @@ function makeSession(){
     if(e.type==='retry')status(msg('partnerRetry'));
     if(e.type==='finish'){session.phase='complete';$('achievement').hidden=false;$('achievement').textContent=msg('partnerDone',{score:e.average});status(msg('partnerDone',{score:e.average}));speak(msg('partnerDone',{score:e.average}));}
   }});
+  session.index=index;
+  if(index>0){
+    session.previous=copyPose(course.moves[index-1].pose);
+    session.teacher=copyPose(session.previous);
+  }
   player=neutralPose();poseAssistance.cancel();sparMoveTime=0;bodyMetrics=null;tracker?.setTarget(session.target);
-  $('achievement').textContent='';$('achievement').hidden=true;showMove();scene?.setMode(mode);scene?.setEquipment?.(course.id==='taijisword'?'sword':'none');showCombat();renderLevel();updateUi(scorePose(player,session.target,level));
+  $('achievement').textContent='';$('achievement').hidden=true;showMove();scene?.setMode(mode);scene?.setEquipment?.(course.id==='taijisword'?'sword':course.equipment||'none');showCombat();renderLevel();updateUi(scorePose(player,session.target,level));
 }
 function showMove(){
+  showNavigation();
   refreshDirectVoice();
   const move=session.move;$('moveName').textContent=local(move.name);$('moveCount').textContent=`${session.index+1} / ${course.moves.length}`;
   $('cues').replaceChildren(...(local(move.cues)||[]).map(c=>{const li=document.createElement('li');li.textContent=c;return li;}));
@@ -145,14 +219,24 @@ function showMove(){
       b.title=local(m.name);b.className=i===session.index?'current':'';
       if(completed[`${course.id}:${i}:${level}`])b.classList.add('done');
       b.setAttribute('aria-current',i===session.index?'step':'false');b.disabled=walkActive||mode!=='follow';
-      b.addEventListener('click',()=>{if(walkActive||mode!=='follow')return;session.index=i;session.previous=i?copyPose(course.moves[i-1].pose):neutralPose();session.beginDemo();session.paused=false;sparMoveTime=0;});return b;
+      b.addEventListener('click',()=>jumpTo(i));return b;
     }));
   }
 }
 function updateLimbLabels(){
-  if(walkActive){$('leftLimbBtn').textContent=msg('walkJump');$('rightLimbBtn').textContent=msg('walkGreet');return;}
-  $('leftLimbBtn').textContent=msg('switchLeg',{side:msg(selectedLeg==='left'?'leftLeg':'rightLeg')});
-  $('rightLimbBtn').textContent=msg('switchHand',{side:msg(selectedHand==='left'?'leftHand':'rightHand')});
+  for(const [button,key,side,walkingKey] of [
+    [$('leftLimbBtn'),'switchLeg',selectedLeg==='left'?'leftLeg':'rightLeg','walkJump'],
+    [$('rightLimbBtn'),'switchHand',selectedHand==='left'?'leftHand':'rightHand','walkGreet']
+  ]){
+    const limb=msg(side);
+    const label=walkActive?msg(walkingKey):msg(key,{side:limb});
+    button.title=label;
+    button.setAttribute('aria-label',label);
+    // Keep the current side legible in the 44 px centre of each direction pad.
+    button.textContent=walkActive?label:limb;
+    button.classList.toggle('short-side',!walkActive&&limb.length<=3);
+  }
+  if(walkActive)return;
   $('leftLimbBtn').dataset.side=selectedLeg;$('rightLimbBtn').dataset.side=selectedHand;
 }
 function correctionText(){
@@ -197,6 +281,11 @@ function updateUi(score){
   const active=session.phase!=='idle'&&session.phase!=='complete';
   $('phaseLabel').textContent=walkActive?msg('walkTitle'):mode==='spar'?(combat.finished?msg('complete'):combat.active?t('spar',language):msg('paused')):mode==='partner'?(partner.finished?msg('complete'):partner.active?t('partner',language):msg('paused')):msg(session.paused?'paused':session.phase);
   $('startBtn').textContent=walkActive?msg('walkResume'):mode==='spar'?msg(combat.finished?'roundReplay':combat.active?'pause':'roundStart'):mode==='partner'?msg(partner.finished?'roundReplay':partner.active?'pause':partner.phase==='idle'?'roundStart':'resume'):(active?msg(session.paused?'resume':'pause'):msg('start'));
+  if(watching){
+    const label=navLabels(language);
+    $('phaseLabel').textContent=watchDone?label.end:session.paused?msg('paused'):label.watch;
+    if(watchDone)$('startBtn').textContent=msg('start');
+  }
   const rule=LEVELS[level],matches=score.total>=rule.threshold&&['hands','feet','body'].every(k=>score[k]>=rule.minimum);
   $('practiceHint').textContent=walkActive?msg('walkHint'):mode==='spar'?combatCue():mode==='partner'?partnerCue():session.phase==='wait'&&!session.hasInput?msg('readyInput'):session.phase==='wait'&&matches?msg('hold',{n:Math.max(0,rule.hold-session.hold).toFixed(1)}):correctionText();
   $('poseValues').textContent=`${msg(selectedLeg==='left'?'leftLeg':'rightLeg')}: ${player.feet[selectedLeg].map(n=>n.toFixed(2)).join(' / ')} · ${msg(selectedHand==='left'?'leftHand':'rightHand')}: ${player.hands[selectedHand].map(n=>n.toFixed(2)).join(' / ')} · ↻ ${(player.waist*180/Math.PI).toFixed(0)}°`;
@@ -373,15 +462,19 @@ $('voiceInputBtn').addEventListener('click',()=>{
 });
 window.addEventListener('pagehide',()=>{stopBody();recognition?.abort();coach.abort();speech.stop();stopDirectVoice();});
 function assistance(){
-  if(walkActive)return;
+  if(walkActive||watching)return;
   const result=poseAssistance.request({session,partner,mode,level});
   const key=result.ok?'assist':result.reason==='master'?'masterAssist':'success';status(msg(key));assistNotice(key);
   $('assistBtn').setAttribute('aria-pressed',String(poseAssistance.active));
 }
+function focusOnFirstStart(){
+  if(!bodyActive&&!hasAutoFocused&&matchMedia('(max-width:860px)').matches)setFocus(true);
+}
 function startPause(event){
   if(walkActive){toggleWalk();return;}
+  if(watching&&watchDone){jumpTo(0);return;}
   if(voice&&event){stopDirectVoice();speech.unlockFromGesture(local(session.move.name),event);}
-  if(!bodyActive&&!hasAutoFocused&&matchMedia('(max-width:860px)').matches){hasAutoFocused=true;setFocus(true);}
+  if(session.phase==='idle'||session.phase==='complete')focusOnFirstStart();
   if(mode==='spar'){
     if(combat.finished){combat.reset();session.restart();$('achievement').hidden=true;}
     combat.active=!combat.active;if(session.phase==='idle')session.start();session.paused=!combat.active;status(combatCue());
@@ -405,10 +498,12 @@ function renderWalkControls(){
     if(!b.dataset.practiceTitle)b.dataset.practiceTitle=b.title;
     b.title=walkActive?`${b.dataset.action.startsWith('leg')?msg('walkMove'):msg('walkLook')} ${b.textContent.trim().split(' ')[0]}`:t(b.dataset.i18nTitle,language);b.setAttribute('aria-label',b.title);
   });
+  showNavigation();
   document.querySelectorAll('#movementList button,#progressStrip button').forEach(b=>{b.disabled=walkActive||mode!=='follow';});
   updateLimbLabels();showCombat();
 }
 function toggleWalk(){
+  if(watching)return;
   if(!walkActive&&(!Number.isFinite(currentPlace.lat)||!Number.isFinite(currentPlace.lng))){status(msg('walkNeedsCoordinates'));$('walkSaveNotice').hidden=false;$('walkSaveNotice').textContent=msg('walkNeedsCoordinates');return;}
   clearHeld();speech.stop();jumpRequested=false;
   if(!walkActive){walkSaved=pauseForWalk({session,combat,partner,player,mode});walkSaved.camera=$('camera').value;walkActive=true;scene.setWalkMode?.(true);status(msg('walkSaved'));$('residentReply').textContent='';}
@@ -440,7 +535,7 @@ document.addEventListener('keydown',event=>{
     if(!$('helpPanel').hidden)$('closeHelpBtn').click();else if(!$('mapPanel').hidden)$('closeMapBtn').click();else if(focused)setFocus(false);
     return;
   }
-  if(isEditing()||event.metaKey||event.ctrlKey||event.altKey)return;
+  if((event.code==='Space'&&event.target?.closest?.('button,summary'))||isEditing()||event.metaKey||event.ctrlKey||event.altKey)return;
   if(keyActions[event.code]){event.preventDefault();if(walkActive&&!event.repeat&&['KeyV','KeyJ'].includes(event.code))jumpRequested=true;held.add(keyActions[event.code]);return;}
   if(event.repeat)return;
   if(['Space','KeyQ','KeyE','KeyR','KeyH','Digit1','Digit2','Digit3','KeyP'].includes(event.code))event.preventDefault();
@@ -453,11 +548,31 @@ window.addEventListener('blur',clearHeld);document.addEventListener('visibilityc
 $('leftLimbBtn').addEventListener('click',()=>{if(walkActive){jumpRequested=true;return;}selectedLeg=selectedLeg==='left'?'right':'left';updateLimbLabels();});
 $('rightLimbBtn').addEventListener('click',()=>{if(walkActive){greet();return;}selectedHand=selectedHand==='left'?'right':'left';updateLimbLabels();});
 $('startBtn').addEventListener('click',startPause);$('combatStartBtn').addEventListener('click',startPause);$('partnerStartBtn').addEventListener('click',startPause);$('walkBtn').addEventListener('click',toggleWalk);$('assistBtn').addEventListener('click',assistance);
-$('replayBtn').addEventListener('click',event=>{if(walkActive)return;if(voice){stopDirectVoice();speech.unlockFromGesture(local(session.move.name),event);}if(mode==='partner'){if(partner.finished){partner.reset();session.restart();$('achievement').hidden=true;}partner.beginDemo();partner.active=true;}else session.replay();session.paused=false;poseAssistance.cancel();});
-$('resetBtn').addEventListener('click',()=>{clearHeld();makeSession();status(msg('welcome'));});
-$('course').addEventListener('change',e=>{course=curricula.find(c=>c.id===e.target.value)||curricula[0];makeSession();status(msg('welcome'));});
-$('difficulty').addEventListener('change',e=>{level=e.target.value;makeSession();});
-$('mode').addEventListener('change',e=>{if(walkActive)return;mode=e.target.value;makeSession();status(msg(mode==='spar'?'sparReadyNew':mode==='partner'?'partnerIntro':'welcome'));});
+$('replayBtn').addEventListener('click',event=>{if(walkActive)return;if(mode==='follow'){jumpTo(session.index);return;}if(voice){stopDirectVoice();speech.unlockFromGesture(local(session.move.name),event);}if(mode==='partner'){if(partner.finished){partner.reset();session.restart();$('achievement').hidden=true;}partner.beginDemo();partner.active=true;}else session.replay();session.paused=false;poseAssistance.cancel();});
+$('resetBtn').addEventListener('click',()=>{clearHeld();speech.stop();stopDirectVoice();makeSession();updateLink();status(msg('welcome'));});
+$('previousMove').addEventListener('click',()=>jumpTo(session.index-1));
+$('nextMove').addEventListener('click',()=>jumpTo(session.index+1));
+$('pickMove').addEventListener('change',e=>jumpTo(Number(e.target.value)));
+$('demoSpeed').addEventListener('change',e=>{
+  demoSpeed=Number(e.target.value)||1;
+  try{localStorage.setItem('smartaction-demo-speed',String(demoSpeed));}catch{}
+});
+$('featuredCourse').addEventListener('click',()=>{
+  if(walkActive)return;
+  if(course.id!==featured.id||mode!=='follow')pickCourse(featured);
+  if(matchMedia('(max-width:860px)').matches)$('practiceShell').scrollIntoView?.({block:'start'});
+  $('startBtn').focus({preventScroll:true});
+});
+$('watchCourse').addEventListener('click',()=>{
+  if(mode!=='follow'||walkActive)return;
+  watching=!watching;watchDone=false;
+  if(watching)focusOnFirstStart();
+  jumpTo(session.index);
+});
+
+$('course').addEventListener('change',e=>pickCourse(curricula.find(c=>c.id===e.target.value)));
+$('difficulty').addEventListener('change',e=>{level=e.target.value;makeSession();updateLink();});
+$('mode').addEventListener('change',e=>{if(walkActive)return;mode=e.target.value;makeSession();updateLink();status(msg(mode==='spar'?'sparReadyNew':mode==='partner'?'partnerIntro':'welcome'));});
 $('camera').addEventListener('change',e=>scene.setCamera(e.target.value));
 $('language').addEventListener('change',e=>changeLanguage(e.target.value));
 $('voiceSelect').addEventListener('change',event=>{speech.setVoice(event.target.value);voicePreferences.voices[language]=event.target.value;saveVoicePreferences();refreshDirectVoice();enableSpeech(event);});
@@ -484,13 +599,13 @@ $('helpBtn').addEventListener('click',()=>{const p=$('helpPanel');p.hidden=false
 $('closeHelpBtn').addEventListener('click',()=>{const p=$('helpPanel');p.hidden=true;if(p.tagName==='DIALOG')p.close();});
 $('scenePhoto')?.addEventListener('error',()=>{status(msg('photoFail'));$('scenePhoto').hidden=true;});
 const focusButton=$('focusBtn');focusButton.addEventListener('click',()=>setFocus(!focused));
-function setFocus(value){focused=value;document.body.classList.toggle('practice-focus',focused);focusButton.textContent=msg(focused?'exitFocus':'focus');scene?.resize();}
+function setFocus(value){hasAutoFocused=true;focused=value;document.body.classList.toggle('practice-focus',focused);focusButton.textContent=msg(focused?'exitFocus':'focus');scene?.resize();}
 
 scene=new TrainingScene($('scene'),{onError:()=>status(msg('fallback'))});
 scene.setQuality(matchMedia('(max-width:800px)').matches?'low':'high');
 for(const [id,key]of[['timeSelect','time'],['weatherSelect','weather'],['seasonSelect','season'],['climateSelect','climate']])$(id).value=settings[key];
 options($('language'),[{value:'auto',label:msg('autoLanguage')},...supportedLanguages.map(value=>({value,label:languageNames[value]||value}))],languagePreference);
-scene.setEnvironment(settings);scene.setCamera('third');makeSession();choosePlace(locations[0]);changeLanguage(languagePreference);initPracticeLayout();
+scene.setEnvironment(settings);scene.setCamera('third');makeSession(initial.index);choosePlace(locations[0]);changeLanguage(languagePreference);initPracticeLayout();
 window.addEventListener('resize',()=>scene.resize());window.addEventListener('languagechange',()=>{if(languagePreference==='auto')changeLanguage('auto');});
 if('ResizeObserver'in window)new ResizeObserver(()=>scene.resize()).observe($('sceneStage'));
 function frame(time){
@@ -498,7 +613,20 @@ function frame(time){
   const actions=new Set([...held,...pointerHeld.values()]);
   let score=scorePose(player,session.target,level);
   if(walkActive){scene.updateWalk?.(walkInputs(actions,dt,jumpRequested));jumpRequested=false;}
-  else{
+  else if(watching){
+    // Both figures follow the same demonstration. No player input, saved
+    // pose, score or completion state can advance during observation.
+    if(!session.paused){
+      if(session.phase==='demo')session.tick(dt*demoSpeed,player);
+      else if(session.phase==='wait'){
+        session.elapsed+=dt;
+        if(session.elapsed>=1.8){
+          if(session.index+1<course.moves.length)jumpTo(session.index+1);
+          else{session.paused=true;watchDone=true;showNavigation();}
+        }
+      }
+    }
+  }else{
     if(!session.paused){
       for(const action of actions){applyAction(player,action,dt,{leg:selectedLeg,hand:selectedHand});if(!['attack','block'].includes(action)){session.markInput();partner.markInput();}}
       player=poseAssistance.tick(dt,player,{session,partner,mode,walkActive});
@@ -507,7 +635,7 @@ function frame(time){
       scene.setCombatState?.({playerAttack:partner.phase==='success'?.8:0,opponentAttack:partner.phase==='demo'?Math.min(1,partner.elapsed/partner.demoDuration):0});
       score=scorePose(player,session.target,level);partner.tick(dt,score);
       if(partner.active){session.elapsed=partner.elapsed;session.hold=partner.hold;session.teacher=partner.phase==='demo'?interpolatePose(session.previous,session.target,partner.elapsed/partner.demoDuration,.06):copyPose(session.target);}
-    }else score=session.tick(dt,player);
+    }else score=session.tick(mode==='follow'&&session.phase==='demo'?dt*demoSpeed:dt,player);
     if(mode==='spar'){
       combat.tick(dt,score,actions.has('block'));
       if(combat.active){sparMoveTime+=dt;if(session.phase==='wait'&&sparMoveTime>combat.period*1.4){session.previous=copyPose(session.target);session.index=(session.index+1)%course.moves.length;session.beginDemo();sparMoveTime=0;}}
@@ -516,7 +644,7 @@ function frame(time){
   }
   // Simulation stays responsive to every input; small screens render at 30 fps.
   if(scene.quality!=='low'||time-lastRender>=32){
-    if(!walkActive){scene.setPlayerPose(player);scene.setTeacherPose(session.teacher);scene.setTargetPose(level==='master'?null:session.target);}
+    if(!walkActive){scene.setPlayerPose(watching?session.teacher:player);scene.setTeacherPose(session.teacher);scene.setTargetPose(watching||level==='master'?null:session.target);}
     scene.render((time-lastRender)/1000||dt,time/1000);lastRender=time;
     const roles=scene.getRoleScreenPositions?.();
     if(roles)for(const [selector,key]of[['.teacher-tag','teacher'],['.player-tag','player']]){
@@ -529,6 +657,6 @@ function frame(time){
 requestAnimationFrame(frame);
 if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
 // A read-only diagnostic helps report deployment issues without exposing inputs/GPS.
-window.SmartActionDiagnostics=()=>({version:'4.1.0',assistActive:poseAssistance.active,assistRemaining:poseAssistance.remaining,voiceEnabled:voice,directVoicePlaying,naturalVoices:new Set(naturalVoiceBanks.map(b=>b.speaker||b.id)).size,speechEngine:lastSpeechStatus.engine,speechSource:lastSpeechStatus.voiceSource,course:course.id,phase:session.phase,paused:session.paused,index:session.index,mode,language,languagePreference,walkActive,combatActive:combat.active,combatFinished:combat.finished,partnerPhase:partner.phase,partnerActive:partner.active,partnerProgress:partner.results.length,speech:lastSpeechStatus.code,places:locations.length,model:lastModelStatus.code,renderer:scene.fallback?'2d':'3d',moves:course.moves.length,bodyCamera:bodyActive,modelWeights:'optional-484220320-bytes',origin:location.protocol});
+window.SmartActionDiagnostics=()=>({version:'4.2.0',watching,watchDone,demoSpeed,assistActive:poseAssistance.active,assistRemaining:poseAssistance.remaining,voiceEnabled:voice,directVoicePlaying,naturalVoices:new Set(naturalVoiceBanks.map(b=>b.speaker||b.id)).size,speechEngine:lastSpeechStatus.engine,speechSource:lastSpeechStatus.voiceSource,course:course.id,phase:session.phase,paused:session.paused,index:session.index,mode,language,languagePreference,walkActive,combatActive:combat.active,combatFinished:combat.finished,partnerPhase:partner.phase,partnerActive:partner.active,partnerProgress:partner.results.length,speech:lastSpeechStatus.code,places:locations.length,model:lastModelStatus.code,renderer:scene.fallback?'2d':'3d',moves:course.moves.length,bodyCamera:bodyActive,modelWeights:'optional-484220320-bytes',origin:location.protocol});
 
 window.SmartActionBooted=true;window.dispatchEvent(new Event("smartaction-ready"));
